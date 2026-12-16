@@ -397,10 +397,22 @@
             <span id="header-countdown-text">Memuat jadwal...</span>
           </div>
 
+          <!-- Quick Open Pinned Workspace Viewer -->
+          <button onclick="openInAppViewer('https://web-production-5c5ee.up.railway.app/', 'Brand Hermits CRM Workspace')" class="hidden md:flex px-3 py-1.5 rounded-full theme-lavender-pill text-xs font-bold items-center gap-1.5 shadow-xs hover:opacity-90 transition cursor-pointer" title="Buka Brand Hermits CRM di dalam website">
+            <span>🚀</span>
+            <span>CRM</span>
+          </button>
+
+          <!-- AI Chat Drawer Toggle -->
+          <button onclick="toggleAiChatDrawer(true)" class="px-3.5 py-1.5 rounded-full theme-pink-pill-active text-xs font-bold flex items-center gap-1.5 shadow-xs hover:opacity-90 transition cursor-pointer" title="Buka Hermits AI Assistant">
+            <span>🐰</span>
+            <span>AI Chat</span>
+          </button>
+
           <!-- Chrome PWA Install App Button -->
-          <button id="pwa-install-btn" onclick="triggerPwaInstall()" class="px-3.5 py-1.5 rounded-full theme-pink-pill-active text-xs font-bold flex items-center gap-1.5 shadow-xs hover:opacity-90 transition cursor-pointer" title="Install Brand Hermits di Google Chrome">
+          <button id="pwa-install-btn" onclick="triggerPwaInstall()" class="px-3.5 py-1.5 rounded-full theme-pink-pill text-xs font-bold flex items-center gap-1.5 shadow-xs hover:opacity-90 transition cursor-pointer" title="Install Brand Hermits di Google Chrome">
             <span>📲</span>
-            <span>Install App</span>
+            <span>Install</span>
           </button>
 
           <!-- Light / Dark Theme Toggle Button -->
@@ -583,24 +595,6 @@
               <!-- Pastel Progress Bar -->
               <div class="w-full theme-surface-subtle h-3 rounded-full overflow-hidden border border-[var(--pink-border)]">
                 <div id="todo-progress-bar" class="bg-gradient-to-r from-[#E88BAE] via-[#B8A5E3] to-[#7EC49E] h-full rounded-full transition-all duration-300" style="width: 0%"></div>
-              </div>
-            </div>
-
-            <!-- Google Spreadsheet Quick-Launch Bar for ATC -->
-            <div class="p-3 rounded-2xl theme-matcha-pill space-y-2">
-              <span class="text-xs font-bold text-[var(--matcha-text)] block">
-                📊 Google Spreadsheet Daily Report Meta Ads — ATC
-              </span>
-              <div class="flex flex-col sm:flex-row gap-1.5">
-                <input type="url" id="spreadsheet-url-input" placeholder="Paste link Google Spreadsheet ATC di sini..." class="flex-1 px-3 py-1.5 rounded-full theme-input-matcha text-xs font-semibold" />
-                <div class="flex items-center gap-1.5">
-                  <button onclick="saveSpreadsheetLink()" class="px-3 py-1.5 rounded-full theme-surface-card text-[var(--matcha-text)] border border-[var(--matcha-border)] text-xs font-bold transition cursor-pointer">
-                    Simpan
-                  </button>
-                  <button onclick="openSpreadsheetLink()" class="px-3.5 py-1.5 rounded-full theme-matcha-pill-active text-xs font-bold transition cursor-pointer">
-                    Buka Sheet ↗
-                  </button>
-                </div>
               </div>
             </div>
 
@@ -967,7 +961,7 @@
     </section>
 
     <!-- =====================================================================
-         TAB 5: SEMUA CATATAN & LAMPIRAN (REPOSITORY GALLERY)
+         TAB 5: SEMUA CATATAN & LAMPIRAN (PINNED OFFICIAL LINKS + REPOSITORY)
     ====================================================================== -->
     <section id="section-repository" class="tab-section hidden space-y-4">
       <div class="w-full planner-card rounded-3xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
@@ -976,7 +970,7 @@
             📎 Semua Catatan & Lampiran
           </h2>
           <p class="text-xs theme-text-secondary font-semibold mt-0.5">
-            Galeri terpusat seluruh gambar, file dokumen/laporan, link penting, dan catatan dari tugas harian, tanggal, rekap bulanan, klien aktif, maupun Meta Ads MEI.
+            Akses cepat link Daily Report & CRM langsung di dalam website, serta galeri gambar, file, link, dan catatan kerja.
           </p>
         </div>
 
@@ -989,6 +983,19 @@
             <button onclick="setRepoFilter('link')" data-type="link" class="repo-filter-btn px-3 py-1.5 rounded-full text-xs font-bold cursor-pointer">🔗 Link</button>
             <button onclick="setRepoFilter('note')" data-type="note" class="repo-filter-btn px-3 py-1.5 rounded-full text-xs font-bold cursor-pointer">📝 Note</button>
           </div>
+        </div>
+      </div>
+
+      <!-- Pinned Official Daily Report & CRM Links -->
+      <div class="w-full planner-card-matcha rounded-3xl p-4 sm:p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="px-2.5 py-0.5 rounded-full theme-matcha-pill-active text-[10px] font-bold uppercase tracking-wider">📌 Link Pinned Resmi Brand Hermits</span>
+            <h3 class="text-sm sm:text-base font-bold text-[var(--matcha-text)] mt-1">Daily Report Spreadsheet & CRM Workspace (Buka Langsung di Web)</h3>
+          </div>
+        </div>
+        <div id="pinned-links-grid" class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+          <!-- Populated by JS -->
         </div>
       </div>
 
@@ -1423,11 +1430,124 @@
     </div>
   </div>
 
+  <!-- 9. In-App Embedded Web / Spreadsheet / CRM Viewer Modal -->
+  <div id="modal-inapp-browser" class="fixed inset-0 z-50 hidden bg-black/65 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4" onclick="if(event.target===this) closeInAppViewer()">
+    <div class="theme-surface-card border-2 border-[var(--pink-border-strong)] rounded-3xl w-full max-w-6xl h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+      <!-- Top Bar -->
+      <div class="theme-header px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="text-base">🌐</span>
+          <div class="min-w-0">
+            <h3 id="inapp-browser-title" class="text-xs sm:text-sm font-bold text-[var(--pink-text)] truncate">In-App Workspace Viewer</h3>
+            <p id="inapp-browser-url" class="text-[10px] theme-text-muted truncate max-w-md">https://...</p>
+          </div>
+        </div>
+
+        <!-- Quick Switcher between Pinned Links inside Viewer -->
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" onclick="openInAppViewer('https://docs.google.com/spreadsheets/d/1RFo8WwHRcHPewvaLaFz-Uf9u7kOz97QD9w0wTHm8QKc/edit?gid=876604265#gid=876604265', 'AICHI TRAINING CENTER — Daily Report Meta Ads')" class="px-2.5 py-1 rounded-full theme-matcha-pill text-[10px] font-bold cursor-pointer">📊 Sheet ATC</button>
+          <button type="button" onclick="openInAppViewer('https://docs.google.com/spreadsheets/d/1vc2XceOuVBnoZ7QI4ZAhH8qtzv2mhQCo/edit?gid=1348283028#gid=1348283028', 'BRAND HERMITS — Daily Report Meta Ads')" class="px-2.5 py-1 rounded-full theme-pink-pill text-[10px] font-bold cursor-pointer">📊 Sheet Hermits</button>
+          <button type="button" onclick="openInAppViewer('https://web-production-5c5ee.up.railway.app/', 'Brand Hermits CRM Workspace')" class="px-2.5 py-1 rounded-full theme-lavender-pill text-[10px] font-bold cursor-pointer">🚀 CRM Railway</button>
+          <a id="inapp-browser-external" href="#" target="_blank" rel="noopener noreferrer" class="px-3 py-1 rounded-full theme-matcha-pill-active text-[11px] font-bold">Buka Tab Baru ↗</a>
+          <button type="button" onclick="closeInAppViewer()" class="w-7 h-7 rounded-full theme-pink-pill font-bold flex items-center justify-center cursor-pointer">✕</button>
+        </div>
+      </div>
+
+      <!-- Helpful Embed Notice Banner -->
+      <div class="px-4 py-1.5 theme-peach-pill text-[11px] font-semibold flex flex-wrap items-center justify-between gap-2 shrink-0 border-b border-[var(--pink-border)]">
+        <span>💡 Jika Google Spreadsheet / halaman eksternal memblokir tampilan frame karena kebijakan keamanan browser, klik <strong>Buka Tab Baru ↗</strong> di kanan atas.</span>
+      </div>
+
+      <!-- Embedded Iframe Container -->
+      <div class="relative flex-1 w-full bg-white">
+        <div id="inapp-browser-loader" class="absolute inset-0 flex flex-col items-center justify-center theme-surface-pink z-10 pointer-events-none transition-opacity duration-300">
+          <div class="text-3xl animate-bounce mb-2">🐰</div>
+          <p class="text-xs font-bold text-[var(--pink-text)]">Memuat halaman di dalam workspace...</p>
+        </div>
+        <iframe
+          id="inapp-browser-iframe"
+          src="about:blank"
+          class="w-full h-full border-0"
+          onload="document.getElementById('inapp-browser-loader').style.opacity='0';"
+          allow="clipboard-read; clipboard-write; fullscreen"
+        ></iframe>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       FLOATING KAWAII AI CHAT ASSISTANT DRAWER ("🐰 Hermits AI Assistant")
+  ======================================================================== -->
+  <!-- Floating Trigger Button -->
+  <button
+    type="button"
+    onclick="toggleAiChatDrawer()"
+    class="fixed bottom-20 md:bottom-6 right-4 md:right-6 z-40 px-4 py-2.5 rounded-full theme-pink-pill-active border-2 border-[var(--pink-border-strong)] shadow-xl flex items-center gap-2 hover:scale-105 transition cursor-pointer"
+    title="Tanya Hermits AI Assistant"
+  >
+    <span class="text-lg">🐰</span>
+    <span class="text-xs font-kawaii font-bold">Hermits AI</span>
+  </button>
+
+  <!-- Slide-Up Kawaii AI Chat Panel -->
+  <aside id="ai-chat-drawer" class="fixed bottom-20 md:bottom-20 right-3 md:right-6 z-50 hidden w-[calc(100vw-1.5rem)] sm:w-[400px] max-h-[76vh] theme-surface-card border-2 border-[var(--pink-border-strong)] rounded-3xl shadow-2xl flex flex-col overflow-hidden">
+    <!-- AI Chat Header -->
+    <div class="theme-header px-4 py-3 flex items-center justify-between gap-2 shrink-0">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-2xl theme-pink-pill-active flex items-center justify-center text-lg shadow-xs">🐰</div>
+        <div>
+          <h3 class="text-sm font-bold text-[var(--pink-text)] leading-tight">Hermits AI Assistant</h3>
+          <p id="ai-mode-subtitle" class="text-[10px] font-bold text-[var(--matcha-text)]">Smart Workplan & Meta Ads Helper</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-1">
+        <button type="button" onclick="toggleAiSettingsPanel()" class="px-2.5 py-1 rounded-full theme-lavender-pill text-[10px] font-bold cursor-pointer" title="Atur Gemini API Key">🔑 API</button>
+        <button type="button" onclick="clearAiChatHistory()" class="px-2 py-1 rounded-full theme-surface-card border border-[var(--pink-border)] text-[10px] font-bold theme-text-muted cursor-pointer" title="Bersihkan Chat">🧹</button>
+        <button type="button" onclick="toggleAiChatDrawer(false)" class="w-7 h-7 rounded-full theme-pink-pill font-bold flex items-center justify-center cursor-pointer">✕</button>
+      </div>
+    </div>
+
+    <!-- Collapsible Gemini API Key Config -->
+    <div id="ai-settings-panel" class="hidden px-4 py-2.5 theme-lavender-pill border-b border-[var(--pink-border)] space-y-1.5 shrink-0">
+      <label class="block text-[10px] font-bold text-[var(--lavender-text)]">Gemini API Key (Opsional — kosongkan untuk mode Smart Local AI):</label>
+      <div class="flex gap-1.5">
+        <input type="password" id="gemini-api-key-input" placeholder="AIzaSy..." class="flex-1 px-3 py-1 rounded-full theme-input text-xs font-semibold" />
+        <button type="button" onclick="saveGeminiApiKey()" class="px-3 py-1 rounded-full theme-matcha-pill-active text-[11px] font-bold cursor-pointer">Simpan</button>
+      </div>
+    </div>
+
+    <!-- Chat Messages Stream -->
+    <div id="ai-chat-messages" class="flex-1 overflow-y-auto p-3.5 space-y-2.5 text-xs theme-surface-pink">
+      <!-- Populated by JS -->
+    </div>
+
+    <!-- Quick Prompt Suggestion Chips -->
+    <div class="px-3 py-2 theme-surface-card border-t border-[var(--pink-border)] flex gap-1.5 overflow-x-auto shrink-0">
+      <button type="button" onclick="sendQuickAiPrompt('Ringkas semua tugas hari ini & jadwal besok')" class="px-2.5 py-1 rounded-full theme-matcha-pill text-[10px] font-bold whitespace-nowrap cursor-pointer">📋 Tugas Hari Ini</button>
+      <button type="button" onclick="sendQuickAiPrompt('Buatkan draft outreach WA untuk prospek Meta Ads MEI')" class="px-2.5 py-1 rounded-full theme-pink-pill text-[10px] font-bold whitespace-nowrap cursor-pointer">💌 Draft Outreach</button>
+      <button type="button" onclick="sendQuickAiPrompt('Kapan jadwal Ads Live Tanggal Kembar berikutnya?')" class="px-2.5 py-1 rounded-full theme-peach-pill text-[10px] font-bold whitespace-nowrap cursor-pointer">🎀 Tanggal Kembar</button>
+      <button type="button" onclick="sendQuickAiPrompt('Buatkan checklist optimasi Meta Ads ATC untuk besok 17 Des')" class="px-2.5 py-1 rounded-full theme-lavender-pill text-[10px] font-bold whitespace-nowrap cursor-pointer">📊 Checklist ATC</button>
+    </div>
+
+    <!-- Chat Input Box -->
+    <form onsubmit="handleAiChatSubmit(event)" class="p-2.5 theme-header border-t border-[var(--pink-border)] flex items-center gap-1.5 shrink-0">
+      <input
+        type="text"
+        id="ai-chat-input"
+        placeholder="Tanya jadwal, minta ide ads, atau buat to-do..."
+        class="flex-1 px-3.5 py-2 rounded-full theme-input text-xs font-semibold"
+      />
+      <button type="submit" id="ai-chat-send-btn" class="px-3.5 py-2 rounded-full theme-matcha-pill-active text-xs font-bold shrink-0 cursor-pointer">
+        Kirim ➤
+      </button>
+    </form>
+  </aside>
+
   <!-- =======================================================================
        APPLICATION LOGIC & INDEXEDDB STORAGE ENGINE
   ======================================================================== -->
   <script>
-    const STORAGE_KEY = 'bh_kawaii_meta_mei_v1';
+    const STORAGE_KEY = 'bh_kawaii_meta_mei_v2';
     const DB_NAME = 'BrandHermitsKawaiiDB';
     const DB_STORE = 'attachments';
 
@@ -1446,62 +1566,92 @@
       {
         id: 'herbaleo',
         name: 'Herbaleo',
-        scope: 'Shopee Ads Live (H-1, Hari H, H+1 Tanggal Kembar)',
-        badge: 'E-Commerce Ads Live',
-        accent: 'matcha',
-        notes: 'Fokus optimasi Shopee Ads Live pada jendela H-1 (persiapan budget, bid & GMV Max), Hari H (eksekusi puncak Tanggal Kembar 1.1–12.12), dan H+1 (evaluasi ROAS & retargeting).'
+        scope: 'Shopee Ads Live (H-1, Hari H & H+1 Tanggal Kembar)',
+        badge: 'E-Commerce Live Ads',
+        notes: 'Pengelolaan iklan Shopee Live khusus pada jendela Tanggal Kembar (1.1 hingga 12.12): H-1 persiapan & warmup, Hari H eksekusi & scaling, H+1 evaluasi & retargeting.'
       },
       {
         id: 'leni-snack',
         name: 'Leni Snack',
-        scope: 'TikTok Shop & Shopee Ads Live (H-1, Hari H, H+1 Tanggal Kembar)',
-        badge: 'Multi-Channel Ads Live',
-        accent: 'pink',
-        notes: 'Pengelolaan serentak TikTok Live Shopping Ads & Shopee Ads Live pada H-1, Hari H, dan H+1 Tanggal Kembar untuk mendongkrak trafik & checkout live.'
+        scope: 'TikTok Shop & Shopee Ads Live (H-1, Hari H & H+1 Tanggal Kembar)',
+        badge: 'Dual-Platform Live Ads',
+        notes: 'Pengelolaan serentak TikTok Live Shopping Ads dan Shopee Ads Live pada setiap jendela Tanggal Kembar (H-1 Setup, Hari H Puncak Event, H+1 Evaluasi).'
       },
       {
         id: 'aichi-tc',
         name: 'Aichi Training Center (ATC)',
-        scope: 'Meta Ads Campaign & Daily Report Google Spreadsheet',
+        scope: 'Meta Ads Campaign & Daily Report Google Spreadsheet (Mulai 17 Des 2026)',
         badge: 'Meta Ads + Daily Report',
-        accent: 'matcha',
-        notes: 'Wajib update Daily Report Meta Ads (Spend, Reach, CTR, Leads, CPL) ke Google Spreadsheet ATC setiap hari agar performa funnel selalu terpantau.'
+        notes: 'Kampanye Meta Ads ATC mulai berjalan Kamis, 17 Desember 2026. Wajib update Daily Report Meta Ads (Spend, Reach, CTR, Leads, CPL) di link Google Spreadsheet yang tersemat pada tab Semua Catatan & Lampiran.'
       },
       {
         id: 'brand-hermits',
         name: 'Brand Hermits',
         scope: 'Meta Ads Internal & Pre-Onboarding Client Outreach Daily',
-        badge: 'Agency & Pre-Onboarding',
-        accent: 'pink',
-        notes: 'Mengelola Meta Ads lainnya di bawah Brand Hermits sekaligus rutinitas harian Pre-Onboarding Client (Outreach Daily & Responding Ad Potential Client dari daftar Meta Ads MEI).'
+        badge: 'Agency Core & Leads',
+        notes: 'Monitoring kampanye Meta Ads internal Brand Hermits serta rutinitas harian Pre-Onboarding Client (outreach leads tab Meta Ads MEI & balas cepat prospek iklan).'
       }
     ];
 
-    // Default Leads structured directly after tab "Meta Ads MEI" (A1:AJ51)
+    // ATC Meta Ads Daily Report starts tomorrow: Thursday, Dec 17, 2026
+    const ATC_META_START_DATE = '2026-12-17';
+
+    // 3 Official Pinned Links for "Semua Catatan & Lampiran" + In-App Viewer
+    const PINNED_OFFICIAL_LINKS = [
+      {
+        id: 'pinned-atc-sheet',
+        client: 'AICHI TRAINING CENTER',
+        title: 'Daily Report Meta Ads — Aichi Training Center (ATC)',
+        url: 'https://docs.google.com/spreadsheets/d/1RFo8WwHRcHPewvaLaFz-Uf9u7kOz97QD9w0wTHm8QKc/edit?gid=876604265#gid=876604265',
+        badge: '📊 Google Spreadsheet',
+        accent: 'matcha',
+        desc: 'Sheet laporan harian Meta Ads ATC (mulai aktif rutin Kamis, 17 Des 2026).'
+      },
+      {
+        id: 'pinned-bh-sheet',
+        client: 'BRAND HERMITS',
+        title: 'Daily Report Meta Ads — Brand Hermits',
+        url: 'https://docs.google.com/spreadsheets/d/1vc2XceOuVBnoZ7QI4ZAhH8qtzv2mhQCo/edit?gid=1348283028#gid=1348283028',
+        badge: '📊 Google Spreadsheet',
+        accent: 'pink',
+        desc: 'Sheet monitoring & laporan harian kampanye Meta Ads Brand Hermits.'
+      },
+      {
+        id: 'pinned-bh-crm',
+        client: 'BRAND HERMITS CRM',
+        title: 'Brand Hermits CRM & Lead Pipeline Workspace',
+        url: 'https://web-production-5c5ee.up.railway.app/',
+        badge: '🚀 Web App CRM',
+        accent: 'lavender',
+        desc: 'Aplikasi CRM produksi Brand Hermits untuk tracking leads & follow-up.'
+      }
+    ];
+
+    // Default Leads structured directly after tab "Meta Ads MEI"
     const DEFAULT_META_ADS_MEI_LEADS = [
       {
         id: 'lead-meta-001',
         leadId: 'META-261216-001',
         dateAdded: '16 Des 2026',
         brand: 'ZAP Clinic',
-        industry: 'Klinik',
+        industry: 'Klinik Kecantikan',
         location: 'Indonesia',
-        website: 'https://www.zapclinic.com/contact',
-        contactType: 'Form kontak resmi',
-        verificationStatus: 'Kontak alternatif cocok sumber',
+        website: 'https://zapclinic.com',
+        contactType: 'Form kontak & Reservasi Online',
+        verificationStatus: 'Kontak terverifikasi sumber publik',
         waPhone: '',
         primaryService: 'Meta Ads',
         adPotential: 'Kandidat audit',
-        publicFinding: 'Gift card facial Rp599 ribu mengarah ke e-store',
-        recommendation: 'Uji jalur konsultasi yang langsung memilih cabang atau layanan, lalu ukur biaya per booking yang hadir.',
+        publicFinding: 'Gift card facial Rp599 ribu mengarah ke e-store umum sebelum pemilihan lokasi cabang',
+        recommendation: 'Uji jalur konsultasi yang langsung memilih cabang atau layanan sebelum checkout e-store.',
         outreachStatus: 'HOLD - verifikasi hasil',
         batch: '16 Des 2026 - Meta Ads',
-        notes: 'https://www.zapclinic.com/contact',
-        metaAdProof: 'https://www.facebook.com/ads/library/?id=1495792009069012',
-        adStatusSource: 'Aktif pada 16 Des 2026 (Meta Ad Library, Indonesia); mulai 9 Nov 2026.',
+        notes: 'https://zapclinic.com',
+        metaAdProof: 'https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=ID&q=ZAP%20Clinic',
+        adStatusSource: 'Aktif pada 16 Des 2026 (Meta Ad Library, Indonesia).',
         missingProof: 'Belum terverifikasi: angka hasil tidak tersedia di sumber publik.',
-        nextCheck: 'Bandingkan biaya per booking yang hadir dengan target bisnis.',
-        draftOutreach: 'Halo tim ZAP Clinic, kami mengamati kampanye promo Gift Card Facial Rp599 ribu di Meta Ads sudah berjalan aktif sejak 9 Nov 2026 dengan landing ke e-store. Jika diizinkan, kami ingin berbagi catatan singkat terkait pengujian jalur booking langsung per cabang/layanan untuk membandingkan biaya per booking yang hadir.'
+        nextCheck: 'Verifikasi jalur konversi gift card vs booking cabang langsung.',
+        draftOutreach: 'Halo tim Digital Marketing ZAP Clinic, kami mengamati kampanye Meta Ads gift card treatment Anda aktif berjalan. Jika berkenan, tim Brand Hermits ingin mengirimkan catatan singkat mengenai peluang optimasi pemilihan cabang pada alur landing page.'
       },
       {
         id: 'lead-meta-002',
@@ -1720,7 +1870,7 @@
 
     let state = {
       theme: 'light',
-      spreadsheetUrl: '',
+      geminiApiKey: '',
       metaSheetsUrl: `https://docs.google.com/spreadsheets/d/${DEFAULT_SHEETS_ID}/edit?gid=${DEFAULT_SHEETS_GID}#gid=${DEFAULT_SHEETS_GID}`,
       metaSheetsTab: DEFAULT_SHEETS_TAB,
       lastSyncedAt: '',
@@ -1729,7 +1879,8 @@
       completedTasks: {},
       customDayTasks: {},
       monthlyJournals: {},
-      attachmentMeta: []
+      attachmentMeta: [],
+      aiChatHistory: []
     };
 
     let dbInstance = null;
@@ -1961,15 +2112,18 @@
       const twin = getTwinDateInfo(dateObj);
       const tasks = [];
 
-      tasks.push({
-        id: 'daily-atc-meta-report',
-        client: 'Aichi Training Center',
-        category: 'Daily Report',
-        title: '[Aichi Training Center] Update Daily Report Meta Ads di Google Spreadsheet',
-        desc: 'Input Spend, Reach, CTR, Leads, CPL harian ke Google Spreadsheet ATC.',
-        accent: 'matcha',
-        isCustom: false
-      });
+      // ATC Meta Ads Daily Report starts tomorrow: 2026-12-17
+      if (dateKey >= ATC_META_START_DATE) {
+        tasks.push({
+          id: 'daily-atc-meta-report',
+          client: 'Aichi Training Center',
+          category: 'Daily Report',
+          title: '[Aichi Training Center] Update Daily Report Meta Ads di Google Spreadsheet',
+          desc: 'Input Spend, Reach, CTR, Leads, CPL harian ke Google Spreadsheet ATC (tersedia di tab Semua Catatan & Lampiran).',
+          accent: 'matcha',
+          isCustom: false
+        });
+      }
 
       tasks.push({
         id: 'daily-preonboarding-outreach',
@@ -2370,6 +2524,7 @@
       const todayKey = toDateKey(REAL_TODAY);
       const todayTasks = getTasksForDate(REAL_TODAY);
       const doneTodayCount = todayTasks.filter((t) => state.completedTasks[`${todayKey}::${t.id}`]).length;
+      const isAtcActiveToday = todayKey >= ATC_META_START_DATE;
       const atcDone = !!state.completedTasks[`${todayKey}::daily-atc-meta-report`];
       const preOnboardDone = !!state.completedTasks[`${todayKey}::daily-preonboarding-outreach`];
 
@@ -2394,15 +2549,21 @@
 
       const grid = document.getElementById('smart-reminder-grid');
       grid.innerHTML = `
-        <div onclick="jumpToToday()" class="planner-card-matcha rounded-3xl p-3.5 cursor-pointer hover:opacity-95 transition flex items-center gap-3">
+        <div onclick="openInAppViewer('https://docs.google.com/spreadsheets/d/1RFo8WwHRcHPewvaLaFz-Uf9u7kOz97QD9w0wTHm8QKc/edit?gid=876604265#gid=876604265', 'AICHI TRAINING CENTER — Daily Report Meta Ads')" class="planner-card-matcha rounded-3xl p-3.5 cursor-pointer hover:opacity-95 transition flex items-center gap-3">
           <div class="w-10 h-10 rounded-2xl theme-matcha-pill-active flex items-center justify-center text-lg shrink-0">📊</div>
           <div class="min-w-0">
             <div class="flex items-center gap-1.5">
-              <span class="text-[10px] font-bold uppercase tracking-wider text-[var(--matcha-text)]">Daily Meta Ads & ATC</span>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${atcDone ? 'theme-matcha-pill-active' : 'theme-pink-pill'}">${atcDone ? 'Selesai ✓' : 'Wajib Hari Ini'}</span>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-[var(--matcha-text)]">Meta Ads ATC</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                !isAtcActiveToday
+                  ? 'theme-peach-pill'
+                  : atcDone
+                    ? 'theme-matcha-pill-active'
+                    : 'theme-pink-pill'
+              }">${!isAtcActiveToday ? 'Mulai Besok 17 Des' : atcDone ? 'Selesai ✓' : 'Wajib Hari Ini'}</span>
             </div>
-            <p class="text-xs font-bold theme-text-primary truncate mt-0.5">Update Daily Report ATC di Google Spreadsheet</p>
-            <p class="text-[11px] theme-text-secondary truncate">Rutinitas harian Aichi Training Center & optimasi Meta Ads Brand Hermits.</p>
+            <p class="text-xs font-bold theme-text-primary truncate mt-0.5">${!isAtcActiveToday ? 'Start Besok (17 Des 2026) — Klik Buka Sheet ATC' : 'Update Daily Report ATC di Google Spreadsheet'}</p>
+            <p class="text-[11px] theme-text-secondary truncate">Link Daily Report ATC & Brand Hermits tersedia di tab Lampiran.</p>
           </div>
         </div>
 
@@ -2528,7 +2689,7 @@
             </div>
 
             <div class="w-full space-y-1 mt-1">
-              <div class="hidden sm:block px-1.5 py-0.5 rounded-full text-[9px] font-bold theme-matcha-pill truncate">📊 Meta ATC</div>
+              ${key >= ATC_META_START_DATE ? `<div class="hidden sm:block px-1.5 py-0.5 rounded-full text-[9px] font-bold theme-matcha-pill truncate">📊 Meta ATC</div>` : ''}
               <div class="hidden sm:block px-1.5 py-0.5 rounded-full text-[9px] font-bold theme-pink-pill truncate">💌 Pre-Onboard</div>
               ${twinPillHtml}
             </div>
@@ -2611,11 +2772,6 @@
         twinBanner.innerHTML = `<div>${twin.bannerTitle}</div><div class="font-normal opacity-90 mt-0.5">${twin.bannerDesc}</div>`;
       } else {
         twinBanner.classList.add('hidden');
-      }
-
-      const sheetInput = document.getElementById('spreadsheet-url-input');
-      if (sheetInput && document.activeElement !== sheetInput) {
-        sheetInput.value = state.spreadsheetUrl || '';
       }
 
       let doneCount = 0;
@@ -2776,11 +2932,32 @@
       showToast('To-Do dihapus.');
     }
 
-    function saveSpreadsheetLink() {
-      const url = document.getElementById('spreadsheet-url-input').value.trim();
-      state.spreadsheetUrl = url;
-      saveState();
-      showToast('Link Google Spreadsheet ATC tersimpan!');
+    /* =========================================================================
+       IN-APP EMBEDDED VIEWER (OPEN SPREADSHEETS & CRM INSIDE WEBSITE)
+    ========================================================================== */
+    function openInAppViewer(url, title = 'Workspace Viewer') {
+      if (!url) return;
+      const modal = document.getElementById('modal-inapp-browser');
+      const iframe = document.getElementById('inapp-browser-iframe');
+      const loader = document.getElementById('inapp-browser-loader');
+      const titleEl = document.getElementById('inapp-browser-title');
+      const urlEl = document.getElementById('inapp-browser-url');
+      const extBtn = document.getElementById('inapp-browser-external');
+
+      if (titleEl) titleEl.textContent = title;
+      if (urlEl) urlEl.textContent = url;
+      if (extBtn) extBtn.href = url;
+      if (loader) loader.style.opacity = '1';
+      if (iframe) iframe.src = url;
+
+      modal.classList.remove('hidden');
+    }
+
+    function closeInAppViewer() {
+      const modal = document.getElementById('modal-inapp-browser');
+      const iframe = document.getElementById('inapp-browser-iframe');
+      if (iframe) iframe.src = 'about:blank';
+      modal.classList.add('hidden');
     }
 
     function openSpreadsheetLink() {
@@ -2810,6 +2987,7 @@
       const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
       let totalTasksMonth = 0;
       let completedTasksMonth = 0;
+      let atcScheduledDays = 0;
       let atcDoneDays = 0;
       let preOnboardDoneDays = 0;
       let twinScheduledTasks = 0;
@@ -2830,7 +3008,10 @@
             completedTasksMonth++;
             dayDone++;
           }
-          if (t.id === 'daily-atc-meta-report' && done) atcDoneDays++;
+          if (t.id === 'daily-atc-meta-report') {
+            atcScheduledDays++;
+            if (done) atcDoneDays++;
+          }
           if (t.id === 'daily-preonboarding-outreach' && done) preOnboardDoneDays++;
           if (t.id.startsWith('twin-')) {
             twinScheduledTasks++;
@@ -2864,10 +3045,10 @@
           <div class="planner-card-matcha rounded-3xl p-4 space-y-1.5">
             <div class="flex items-center justify-between">
               <span class="text-xs font-bold text-[var(--matcha-text)]">📊 Daily Report Meta ATC</span>
-              <span class="px-2.5 py-0.5 rounded-full theme-matcha-pill-active text-xs font-bold">${Math.round((atcDoneDays / daysInMonth) * 100)}%</span>
+              <span class="px-2.5 py-0.5 rounded-full theme-matcha-pill-active text-xs font-bold">${atcScheduledDays ? Math.round((atcDoneDays / atcScheduledDays) * 100) : 0}%</span>
             </div>
-            <div class="text-2xl font-kawaii font-bold theme-text-primary">${atcDoneDays} / ${daysInMonth} Hari</div>
-            <p class="text-[11px] theme-text-secondary">Update laporan harian Aichi Training Center di Spreadsheet.</p>
+            <div class="text-2xl font-kawaii font-bold theme-text-primary">${atcDoneDays} / ${atcScheduledDays} Hari</div>
+            <p class="text-[11px] theme-text-secondary">Jadwal harian ATC aktif mulai 17 Des 2026.</p>
           </div>
 
           <div class="planner-card rounded-3xl p-4 space-y-1.5">
@@ -2940,7 +3121,7 @@
           const isPink = idx % 2 === 1;
           let summaryMetric = '';
           if (client.id === 'aichi-tc') {
-            summaryMetric = `Daily Report Meta Ads: ${atcDoneDays}/${daysInMonth} hari terisi`;
+            summaryMetric = `Daily Report Meta Ads: ${atcDoneDays}/${atcScheduledDays} hari aktif (mulai 17 Des 2026)`;
           } else if (client.id === 'brand-hermits') {
             summaryMetric = `Pre-Onboarding Outreach: ${preOnboardDoneDays}/${daysInMonth} hari + ${state.prospects.length} leads Meta Ads MEI`;
           } else {
@@ -3641,43 +3822,52 @@
       if (!att) return;
 
       if (att.type === 'link' && att.url) {
-        window.open(att.url, '_blank', 'noopener,noreferrer');
+        openInAppViewer(att.url, att.title);
         return;
       }
 
-      document.getElementById('viewer-title').textContent = att.title;
-      document.getElementById('viewer-subtitle').textContent = `${att.contextLabel} • ${att.createdAt}`;
-      const body = document.getElementById('viewer-body');
+      const titleEl = document.getElementById('viewer-title');
+      const subEl = document.getElementById('viewer-subtitle');
+      const bodyEl = document.getElementById('viewer-body');
+      if (titleEl) titleEl.textContent = att.title;
+      if (subEl) subEl.textContent = `Sumber: ${att.contextLabel || '-'} • ${att.createdAt || ''}`;
 
       if (att.type === 'note') {
-        body.innerHTML = `<div class="w-full p-4 rounded-2xl theme-surface-card border border-[var(--pink-border)] text-xs sm:text-sm theme-text-primary whitespace-pre-wrap leading-relaxed">${escapeHtml(att.noteText)}</div>`;
+        bodyEl.innerHTML = `
+          <div class="w-full p-4 rounded-2xl theme-surface-card border border-[var(--pink-border)] text-xs sm:text-sm theme-text-primary whitespace-pre-wrap leading-relaxed">
+            ${escapeHtml(att.noteText || '')}
+          </div>
+        `;
         openModal('modal-viewer');
         return;
       }
 
       const blobRecord = await getBlobFromIDB(att.id);
       if (!blobRecord || !blobRecord.dataUrl) {
-        body.innerHTML = `<p class="text-xs theme-text-muted py-6">Data file tidak ditemukan di penyimpanan browser.</p>`;
+        bodyEl.innerHTML = `<p class="text-xs theme-text-muted py-6">File atau gambar tidak ditemukan di penyimpanan browser lokal.</p>`;
         openModal('modal-viewer');
         return;
       }
 
       if (att.type === 'gambar') {
-        body.innerHTML = `
-          <img src="${blobRecord.dataUrl}" alt="${escapeHtml(att.title)}" class="max-h-[60vh] rounded-2xl object-contain shadow-md" />
-          <a href="${blobRecord.dataUrl}" download="${escapeHtml(att.fileName || 'image.png')}" class="mt-3 px-4 py-1.5 rounded-full theme-matcha-pill-active text-xs font-bold">⬇️ Unduh Gambar</a>
+        bodyEl.innerHTML = `
+          <img src="${blobRecord.dataUrl}" alt="${escapeHtml(att.title)}" class="max-h-[64vh] w-auto rounded-2xl object-contain shadow-md" />
+          <a href="${blobRecord.dataUrl}" download="${escapeHtml(att.fileName || 'gambar-brand-hermits.png')}" class="mt-3 px-4 py-1.5 rounded-full theme-matcha-pill-active text-xs font-bold">
+            💾 Download Gambar
+          </a>
         `;
       } else {
-        body.innerHTML = `
+        bodyEl.innerHTML = `
           <div class="text-center py-6 space-y-3">
             <div class="text-4xl">📄</div>
             <p class="text-sm font-bold theme-text-primary">${escapeHtml(att.fileName || att.title)}</p>
-            <p class="text-xs theme-text-muted">${escapeHtml(att.fileSize || '')}</p>
-            <a href="${blobRecord.dataUrl}" download="${escapeHtml(att.fileName || 'document')}" class="inline-block px-5 py-2 rounded-full theme-matcha-pill-active text-xs font-bold">⬇️ Download File</a>
+            <p class="text-xs theme-text-secondary">${escapeHtml(att.fileSize || 'Dokumen Lampiran')}</p>
+            <a href="${blobRecord.dataUrl}" download="${escapeHtml(att.fileName || 'dokumen-brand-hermits')}" class="inline-block px-5 py-2 rounded-full theme-matcha-pill-active text-xs font-bold">
+              💾 Download File
+            </a>
           </div>
         `;
       }
-
       openModal('modal-viewer');
     }
 
@@ -3689,8 +3879,94 @@
       showToast('Lampiran dihapus.');
     }
 
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function escapeJsStr(str) {
+      return String(str ?? '')
+        .replace(/\\/g, '\\\\')
+        .replace(/'/g, "\\'")
+        .replace(/"/g, '\\"')
+        .replace(/\r?\n/g, ' ');
+    }
+
+    function showToast(message) {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const toast = document.createElement('div');
+      toast.className = 'px-4 py-2 rounded-full theme-pink-pill-active shadow-lg text-xs font-bold pointer-events-auto transition-all duration-300';
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 2800);
+    }
+
+    function copyTextFallback(text, successMsg = 'Teks berhasil disalin!') {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg);
+      } catch (err) {
+        showToast('Gagal menyalin otomatis, silakan salin manual.');
+      }
+      ta.remove();
+    }
+
+    function renderPinnedLinks() {
+      const grid = document.getElementById('pinned-links-grid');
+      if (!grid) return;
+
+      grid.innerHTML = PINNED_OFFICIAL_LINKS.map((item) => {
+        const pillClass = item.accent === 'matcha'
+          ? 'theme-matcha-pill'
+          : item.accent === 'lavender'
+            ? 'theme-lavender-pill'
+            : 'theme-pink-pill';
+
+        return `
+          <div class="p-3.5 rounded-2xl theme-surface-card border border-[var(--pink-border)] flex flex-col justify-between gap-2.5 shadow-xs">
+            <div class="space-y-1">
+              <div class="flex items-center justify-between gap-1.5">
+                <span class="px-2.5 py-0.5 rounded-full ${pillClass} text-[10px] font-bold">${escapeHtml(item.client)}</span>
+                <span class="text-[10px] font-bold theme-text-muted">${escapeHtml(item.badge)}</span>
+              </div>
+              <h4 class="text-xs sm:text-sm font-bold theme-text-primary">${escapeHtml(item.title)}</h4>
+              <p class="text-[11px] theme-text-secondary leading-snug">${escapeHtml(item.desc)}</p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-dashed border-[var(--pink-border)]">
+              <button type="button" onclick="openInAppViewer('${escapeJsStr(item.url)}', '${escapeJsStr(item.title)}')" class="px-3 py-1.5 rounded-full theme-pink-pill-active text-[11px] font-bold cursor-pointer">
+                👁️ Buka di Dalam Web
+              </button>
+              <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-full theme-matcha-pill text-[11px] font-bold">
+                Tab Baru ↗
+              </a>
+              <button type="button" onclick="copyTextFallback('${escapeJsStr(item.url)}', 'Link ${escapeJsStr(item.client)} tersalin!')" class="px-2.5 py-1.5 rounded-full theme-surface-subtle theme-text-secondary text-[11px] font-bold cursor-pointer" title="Salin URL">
+                📋
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
     function renderRepository() {
-      document.getElementById('tab-repo-count').textContent = state.attachmentMeta.length;
+      renderPinnedLinks();
+      document.getElementById('tab-repo-count').textContent = state.attachmentMeta.length + PINNED_OFFICIAL_LINKS.length;
 
       document.querySelectorAll('.repo-filter-btn').forEach((btn) => {
         const t = btn.getAttribute('data-type');
@@ -3716,8 +3992,8 @@
         grid.innerHTML = `
           <div class="col-span-full planner-card rounded-3xl p-8 text-center">
             <div class="text-3xl mb-2">🌸</div>
-            <p class="text-sm font-bold text-[var(--pink-text)]">Belum ada catatan atau lampiran yang tersimpan.</p>
-            <p class="text-xs theme-text-secondary mt-1">Tambahkan gambar, file, link, atau catatan dari panel To-Do harian, Rekap Bulanan, Active Clients, atau Meta Ads MEI.</p>
+            <p class="text-sm font-bold text-[var(--pink-text)]">Belum ada catatan atau lampiran tambahan yang diunggah.</p>
+            <p class="text-xs theme-text-secondary mt-1">3 link resmi Daily Report & CRM sudah tersemat di atas. Tambahkan gambar, file, link, atau catatan dari To-Do harian, Rekap Bulanan, Active Clients, atau Meta Ads MEI.</p>
           </div>
         `;
         return;
@@ -3739,10 +4015,15 @@
               ${att.url ? `<p class="text-xs text-[var(--pink-text)] truncate mt-2">${escapeHtml(att.url)}</p>` : ''}
             </div>
 
-            <div class="flex items-center justify-between pt-2 border-t border-dashed border-[var(--pink-border)]">
-              <button type="button" onclick="openAttachmentViewer('${att.id}')" class="px-3 py-1 rounded-full theme-surface-card border border-[var(--matcha-border)] text-xs font-bold text-[var(--matcha-text)] cursor-pointer">
-                ${att.type === 'link' ? 'Buka Link ↗' : 'Buka Detail'}
-              </button>
+            <div class="flex flex-wrap items-center justify-between gap-1.5 pt-2 border-t border-dashed border-[var(--pink-border)]">
+              <div class="flex items-center gap-1">
+                <button type="button" onclick="openAttachmentViewer('${att.id}')" class="px-3 py-1 rounded-full theme-surface-card border border-[var(--matcha-border)] text-xs font-bold text-[var(--matcha-text)] cursor-pointer">
+                  ${att.type === 'link' ? '👁️ Buka di Web' : 'Buka Detail'}
+                </button>
+                ${att.type === 'link' && att.url ? `
+                  <a href="${escapeHtml(att.url)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-full theme-pink-pill text-xs font-bold">↗</a>
+                ` : ''}
+              </div>
               <button type="button" onclick="deleteAttachment('${att.id}')" class="px-2.5 py-1 rounded-full theme-surface-card border border-[var(--pink-border)] text-xs font-bold theme-text-muted hover:text-[var(--pink-text)] cursor-pointer">
                 Hapus
               </button>
@@ -3797,7 +4078,7 @@
       localStorage.removeItem(STORAGE_KEY);
       state = {
         theme: state.theme || 'light',
-        spreadsheetUrl: '',
+        geminiApiKey: state.geminiApiKey || '',
         metaSheetsUrl: `https://docs.google.com/spreadsheets/d/${DEFAULT_SHEETS_ID}/edit?gid=${DEFAULT_SHEETS_GID}#gid=${DEFAULT_SHEETS_GID}`,
         metaSheetsTab: DEFAULT_SHEETS_TAB,
         lastSyncedAt: '',
@@ -3806,53 +4087,264 @@
         completedTasks: {},
         customDayTasks: {},
         monthlyJournals: {},
-        attachmentMeta: []
+        attachmentMeta: [],
+        aiChatHistory: []
       };
       saveState();
       closeModal('modal-reset-confirm');
       renderAll();
+      renderAiChatMessages();
       showToast('Data workplan berhasil dikembalikan ke awal!');
     }
 
-    function copyTextFallback(text, successMsg) {
-      const textarea = document.createElement('textarea');
-      textarea.value = text;
-      textarea.style.position = 'fixed';
-      textarea.style.opacity = '0';
-      document.body.appendChild(textarea);
-      textarea.select();
-      try {
-        document.execCommand('copy');
-        showToast(successMsg);
-      } catch (err) {
-        showToast('Gagal menyalin teks.');
+    /* =========================================================================
+       HERMITS AI ASSISTANT (GEMINI API + SMART LOCAL WORKPLAN ENGINE)
+    ========================================================================== */
+    function toggleAiChatDrawer(forceState = null) {
+      const drawer = document.getElementById('ai-chat-drawer');
+      if (!drawer) return;
+      const shouldOpen = forceState !== null ? forceState : drawer.classList.contains('hidden');
+      if (shouldOpen) {
+        drawer.classList.remove('hidden');
+        const keyInput = document.getElementById('gemini-api-key-input');
+        if (keyInput) keyInput.value = state.geminiApiKey || '';
+        updateAiModeBadge();
+        renderAiChatMessages();
+        setTimeout(() => document.getElementById('ai-chat-input')?.focus(), 80);
+      } else {
+        drawer.classList.add('hidden');
       }
-      document.body.removeChild(textarea);
     }
 
-    function showToast(message) {
-      const container = document.getElementById('toast-container');
-      const toast = document.createElement('div');
-      toast.className = 'px-4 py-2.5 rounded-full theme-surface-card border-2 border-[var(--matcha-border-strong)] shadow-lg text-xs font-bold theme-text-primary flex items-center gap-2 pointer-events-auto';
-      toast.innerHTML = `<span>🌸</span><span>${escapeHtml(message)}</span>`;
-      container.appendChild(toast);
-      setTimeout(() => {
-        toast.style.opacity = '0';
-        toast.style.transition = 'opacity 0.3s ease';
-        setTimeout(() => toast.remove(), 300);
-      }, 2800);
+    function toggleAiSettingsPanel() {
+      document.getElementById('ai-settings-panel')?.classList.toggle('hidden');
     }
 
-    function escapeHtml(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+    function saveGeminiApiKey() {
+      const val = (document.getElementById('gemini-api-key-input')?.value || '').trim();
+      state.geminiApiKey = val;
+      saveState();
+      updateAiModeBadge();
+      document.getElementById('ai-settings-panel')?.classList.add('hidden');
+      showToast(val ? 'Gemini API Key tersimpan! ✨' : 'Beralih ke Smart Local AI Assistant.');
     }
 
-    function escapeJsStr(str) {
-      return String(str || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    function updateAiModeBadge() {
+      const sub = document.getElementById('ai-mode-subtitle');
+      if (!sub) return;
+      sub.textContent = state.geminiApiKey
+        ? 'Terhubung dengan Gemini 2.5 Flash ✨'
+        : 'Smart Workplan & Meta Ads Assistant 🌸';
+    }
+
+    function clearAiChatHistory() {
+      state.aiChatHistory = [];
+      saveState();
+      renderAiChatMessages();
+    }
+
+    function sendQuickAiPrompt(promptText) {
+      const input = document.getElementById('ai-chat-input');
+      if (input) input.value = promptText;
+      handleAiChatSubmit(new Event('submit'));
+    }
+
+    function buildWorkplanLiveContext() {
+      const todayStr = formatDateLong(REAL_TODAY);
+      const selStr = formatDateLong(selectedDate);
+      const selKey = currentDateKey();
+      const selTasks = getTasksForDate(selectedDate).map((t) => {
+        const done = !!state.completedTasks[`${selKey}::${t.id}`];
+        return `- [${done ? 'SELESAI' : 'BELUM'}] ${t.title}`;
+      }).join('\n');
+
+      const nextTwin = getNextTwinWindowTarget(REAL_TODAY);
+      const twinText = nextTwin
+        ? `${nextTwin.daysDiff} hari lagi menuju ${nextTwin.twin.shortLabel} (${formatDateLong(nextTwin.date)})`
+        : 'Jadwal Tanggal Kembar 1.1–12.12';
+
+      const sampleLeads = state.prospects.slice(0, 6).map((p) =>
+        `• ${p.leadId} | ${p.brand} (${p.industry}) | Status: ${p.outreachStatus} | Temuan: ${p.publicFinding}`
+      ).join('\n');
+
+      return `Kamu adalah "Hermits AI Assistant", asisten digital marketing kawaii yang ramah, cerdas, dan ringkas untuk Mae di agensi Brand Hermits.
+Konteks Live Workplan Saat Ini:
+- Hari Ini: ${todayStr} (${toDateKey(REAL_TODAY)})
+- Tanggal yang Sedang Dipilih di Kalender: ${selStr} (${selKey})
+- Tugas pada Tanggal Terpilih:
+${selTasks}
+- Catatan Jadwal ATC: Kampanye & Daily Report Meta Ads Aichi Training Center (ATC) baru dimulai Kamis, 17 Desember 2026 (besok).
+- Jadwal Tanggal Kembar Berikutnya (Herbaleo Shopee & Leni Snack TikTok + Shopee, aktif H-1, Hari H, H+1): ${twinText}
+- 4 Active Clients: Herbaleo, Leni Snack, Aichi Training Center (ATC), Brand Hermits.
+- Sample Leads dari Tab "Meta Ads MEI" (Total ${state.prospects.length} leads):
+${sampleLeads}
+- Link Penting (tersedia di tab Semua Catatan & Lampiran):
+  1) Daily Report ATC: https://docs.google.com/spreadsheets/d/1RFo8WwHRcHPewvaLaFz-Uf9u7kOz97QD9w0wTHm8QKc/edit?gid=876604265#gid=876604265
+  2) Daily Report Brand Hermits: https://docs.google.com/spreadsheets/d/1vc2XceOuVBnoZ7QI4ZAhH8qtzv2mhQCo/edit?gid=1348283028#gid=1348283028
+  3) Brand Hermits CRM: https://web-production-5c5ee.up.railway.app/
+
+Jawablah dalam Bahasa Indonesia yang jelas, terstruktur (poin-poin rapi), dan langsung membantu pekerjaan digital marketing Mae.`;
+    }
+
+    function generateSmartLocalAiReply(userMsg) {
+      const q = userMsg.toLowerCase();
+      const selStr = formatDateLong(selectedDate);
+      const selKey = currentDateKey();
+      const tasks = getTasksForDate(selectedDate);
+      const nextTwin = getNextTwinWindowTarget(REAL_TODAY);
+
+      if (q.includes('tugas') || q.includes('hari ini') || q.includes('todo') || q.includes('to-do')) {
+        const lines = tasks.map((t, i) => {
+          const done = !!state.completedTasks[`${selKey}::${t.id}`];
+          return `${i + 1}. ${done ? '✅' : '⬜'} **${t.title}**`;
+        }).join('\n');
+        return `Berikut ringkasan To-Do untuk **${selStr}**:\n\n${lines}\n\n💡 *Catatan:* Daily Report Meta Ads **Aichi Training Center (ATC)** otomatis mulai muncul besok (**Kamis, 17 Desember 2026**).`;
+      }
+
+      if (q.includes('kembar') || q.includes('herbaleo') || q.includes('leni')) {
+        const info = nextTwin
+          ? `Jendela terdekat adalah **${nextTwin.twin.shortLabel}** pada **${formatDateLong(nextTwin.date)}** (**${nextTwin.daysDiff} hari lagi**).`
+          : 'Jadwal aktif pada H-1, Hari H, dan H+1 setiap Tanggal Kembar (1.1–12.12).';
+        return `🎀 **Jadwal Ads Live Tanggal Kembar:**\n${info}\n\n• **Herbaleo:** Shopee Ads Live (H-1 Setup, Hari H Scaling, H+1 Evaluasi)\n• **Leni Snack:** TikTok Shop & Shopee Ads Live serentak (H-1, Hari H, H+1)`;
+      }
+
+      if (q.includes('outreach') || q.includes('draft') || q.includes('prospek') || q.includes('mei')) {
+        const lead = state.prospects[0];
+        if (!lead) return 'Belum ada data prospek di tab Meta Ads MEI.';
+        const draft = lead.draftOutreach || buildDefaultMetaAuditMessage(lead);
+        return `💌 **Draft Outreach untuk ${lead.brand} (${lead.leadId}):**\n\n"${draft}"\n\n🔎 *Temuan Publik:* ${lead.publicFinding}\n💡 *Rekomendasi:* ${lead.recommendation}`;
+      }
+
+      if (q.includes('atc') || q.includes('checklist') || q.includes('meta ads')) {
+        return `📊 **Checklist Launch & Daily Report Meta Ads ATC (Mulai 17 Des 2026):**\n\n1. Pastikan Pixel / Conversion Event & UTM tracking aktif sebelum kampanye tayang.\n2. Cek pembagian budget harian & kreatif iklan batch pertama.\n3. Isi metrik **Spend, Reach, CTR, Leads, dan CPL** di Google Spreadsheet ATC (bisa dibuka langsung lewat tombol **👁️ Buka di Dalam Web** di tab *Semua Catatan & Lampiran*).`;
+      }
+
+      return `Halo Mae! 🐰 Saya siap membantu mengelola workplan **Brand Hermits**.\n\nSaat ini ada **${tasks.length} tugas** pada **${selStr}**, **${state.prospects.length} leads** di tab *Meta Ads MEI*, dan kampanye **Meta Ads ATC** dijadwalkan mulai **besok (17 Des 2026)**.\n\nKamu bisa minta saya:\n• Merangkum tugas harian\n• Membuat draft outreach WA prospek\n• Mengecek jadwal Tanggal Kembar\n• Menyusun checklist evaluasi Meta Ads`;
+    }
+
+    async function handleAiChatSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('ai-chat-input');
+      const sendBtn = document.getElementById('ai-chat-send-btn');
+      const text = (input?.value || '').trim();
+      if (!text) return;
+
+      input.value = '';
+      state.aiChatHistory.push({ role: 'user', text });
+      renderAiChatMessages();
+
+      if (sendBtn) sendBtn.disabled = true;
+
+      // Show typing bubble
+      const msgBox = document.getElementById('ai-chat-messages');
+      const typingDiv = document.createElement('div');
+      typingDiv.id = 'ai-typing-indicator';
+      typingDiv.className = 'p-2.5 rounded-2xl theme-surface-card border border-[var(--pink-border)] text-[11px] font-bold text-[var(--pink-text)] w-fit';
+      typingDiv.textContent = '🐰 Sedang mengetik...';
+      msgBox.appendChild(typingDiv);
+      msgBox.scrollTop = msgBox.scrollHeight;
+
+      let replyText = '';
+
+      if (state.geminiApiKey) {
+        try {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.geminiApiKey)}`;
+          const payload = {
+            systemInstruction: { parts: [{ text: buildWorkplanLiveContext() }] },
+            contents: state.aiChatHistory.slice(-8).map((m) => ({
+              role: m.role === 'user' ? 'user' : 'model',
+              parts: [{ text: m.text }]
+            }))
+          };
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          replyText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        } catch (err) {
+          console.warn('Gemini fallback to local:', err);
+          replyText = generateSmartLocalAiReply(text);
+        }
+      } else {
+        await new Promise((r) => setTimeout(r, 320));
+        replyText = generateSmartLocalAiReply(text);
+      }
+
+      document.getElementById('ai-typing-indicator')?.remove();
+      state.aiChatHistory.push({
+        role: 'assistant',
+        text: replyText || generateSmartLocalAiReply(text),
+        suggestedTask: text.length <= 90 ? text : ''
+      });
+      saveState();
+      renderAiChatMessages();
+      if (sendBtn) sendBtn.disabled = false;
+    }
+
+    function addAiSuggestionToTodo(taskTitle) {
+      const dateKey = currentDateKey();
+      if (!state.customDayTasks[dateKey]) state.customDayTasks[dateKey] = [];
+      state.customDayTasks[dateKey].push({
+        id: `custom-${Date.now()}`,
+        client: 'Brand Hermits',
+        title: taskTitle
+      });
+      saveState();
+      renderCalendar();
+      renderTodoRightPanel();
+      renderMonthlyRecap();
+      showToast(`Ditambahkan ke To-Do ${formatDateLong(selectedDate)}! 🌸`);
+    }
+
+    function renderAiChatMessages() {
+      const box = document.getElementById('ai-chat-messages');
+      if (!box) return;
+
+      if (!state.aiChatHistory.length) {
+        box.innerHTML = `
+          <div class="p-3 rounded-2xl theme-surface-card border border-[var(--pink-border)] space-y-1.5">
+            <div class="font-bold text-[var(--pink-text)]">Halo Mae! 🐰🌸</div>
+            <p class="theme-text-secondary leading-relaxed">
+              Saya <strong>Hermits AI Assistant</strong>. Saya sudah terhubung dengan jadwal kalender, 4 klien aktif, link Daily Report ATC & Brand Hermits, serta daftar prospek <strong>Meta Ads MEI</strong>. Apa yang ingin kita kerjakan hari ini?
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      box.innerHTML = state.aiChatHistory.map((msg) => {
+        if (msg.role === 'user') {
+          return `
+            <div class="flex justify-end">
+              <div class="max-w-[85%] px-3.5 py-2 rounded-2xl rounded-br-sm theme-matcha-pill-active font-semibold leading-relaxed whitespace-pre-wrap">
+                ${escapeHtml(msg.text)}
+              </div>
+            </div>
+          `;
+        }
+
+        const formatted = escapeHtml(msg.text)
+          .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+          .replace(/\n/g, '<br/>');
+
+        return `
+          <div class="flex flex-col items-start gap-1">
+            <div class="max-w-[92%] p-3 rounded-2xl rounded-bl-sm theme-surface-card border border-[var(--pink-border)] theme-text-primary leading-relaxed">
+              ${formatted}
+            </div>
+            ${msg.suggestedTask ? `
+              <button type="button" onclick="addAiSuggestionToTodo('${escapeJsStr(msg.suggestedTask)}')" class="px-2.5 py-0.5 rounded-full theme-pink-pill text-[10px] font-bold cursor-pointer">
+                + Simpan topik ini ke To-Do ${selectedDate.getDate()} ${MONTHS_ID[selectedDate.getMonth()].slice(0, 3)}
+              </button>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
+      box.scrollTop = box.scrollHeight;
     }
 
     async function renderAll() {
@@ -3881,9 +4373,9 @@
     });
   </script>
   <script>
-    if ('serviceWorker' in navigator) {
+    if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.protocol === 'http:')) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js');
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
       });
     }
   </script>
