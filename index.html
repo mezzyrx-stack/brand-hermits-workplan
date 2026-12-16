@@ -6,8 +6,8 @@
   <title>Brand Hermits — Digital Marketing Workplan & Ads Calendar</title>
   <!-- PWA & Chrome Install Meta Tags -->
   <link rel="manifest" href="/manifest.json" />
-  <link rel="icon" type="image/png" href="/logo.png" />
-  <link rel="apple-touch-icon" href="/logo.png" />
+  <link id="dynamic-favicon" rel="icon" type="image/png" href="" />
+  <link id="dynamic-apple-icon" rel="apple-touch-icon" href="" />
   <meta name="theme-color" content="#F8BBD0" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -131,6 +131,19 @@
       --input-bg: #17121D;
     }
 
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      max-width: 100%;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
     body {
       font-family: 'Nunito', sans-serif;
       background-color: var(--bg-canvas);
@@ -140,7 +153,6 @@
       background-size: 38px 38px;
       background-position: 0 0, 19px 19px;
       color: var(--text-primary);
-      overflow-x: hidden;
       transition: background-color 0.25s ease, color 0.25s ease;
     }
 
@@ -501,81 +513,78 @@
       <path d="M45 16 C50 12 51 19 45 18 C50 21 48 24 44 20 Z" fill="#F9DCE6" stroke="#5D454B" stroke-width="1.2"/>
       <circle cx="36" cy="36" r="1.1" fill="#FFF3C4"/>
       <circle cx="43" cy="40" r="1.1" fill="#FFF3C4"/>
-      <!-- Top Row: Brand Logo + Illustrated Bunny + Bubble Title + Bear/Cloud + Install & Theme Toggle -->
-      <div class="w-full flex flex-wrap items-center justify-between gap-2">
+      <circle cx="35" cy="47" r="1.1" fill="#FFF3C4"/>
+    </svg>
+  </div>
 
-        <!-- Left Artwork: Brand Logo (/logo.png + Inline Fallback Emblem) + White Bunny on Lavender Cloud -->
-        <div class="flex items-center gap-2 sm:gap-3">
-          <!-- Brand Logo Emblem (/logo.png with seamless fallback SVG) -->
-          <div class="w-11 h-11 sm:w-12 sm:h-12 shrink-0 rounded-2xl border-2 border-[#F3B8CE] bg-white shadow-xs overflow-hidden flex items-center justify-center relative" title="Brand Hermits Logo">
-            <img src="/logo.png" alt="Brand Hermits Logo" class="w-full h-full object-cover" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" />
-            <div style="display:none" class="w-full h-full items-center justify-center bg-gradient-to-br from-[#FDF0F4] to-[#E4F2EA]">
-              <svg viewBox="0 0 64 64" class="w-10 h-10" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                <circle cx="32" cy="34" r="24" fill="#FFFFFF" stroke="#F3B8CE" stroke-width="2"/>
-                <ellipse cx="25" cy="16" rx="4.2" ry="10.5" transform="rotate(-10 25 16)" fill="#FFFFFF" stroke="#5D454B" stroke-width="1.6"/>
-                <ellipse cx="25" cy="16" rx="2" ry="6.5" transform="rotate(-10 25 16)" fill="#F9DCE6"/>
-                <ellipse cx="39" cy="16" rx="4.2" ry="10.5" transform="rotate(10 39 16)" fill="#FFFFFF" stroke="#5D454B" stroke-width="1.6"/>
-                <ellipse cx="39" cy="16" rx="2" ry="6.5" transform="rotate(10 39 16)" fill="#F9DCE6"/>
-                <path d="M20 20 C16 17 15 23 20 22 C16 24 18 27 21 23 Z" fill="#F3B8CE" stroke="#5D454B" stroke-width="1.2"/>
-                <path d="M22 20 C26 17 27 23 22 22 C26 24 24 27 21 23 Z" fill="#F3B8CE" stroke="#5D454B" stroke-width="1.2"/>
-                <ellipse cx="32" cy="33" rx="13" ry="10.5" fill="#FFFFFF" stroke="#5D454B" stroke-width="1.6"/>
-                <circle cx="27.5" cy="32" r="1.6" fill="#5D454B"/>
-                <path d="M34.5 32 Q36.8 30 39 32" stroke="#5D454B" stroke-width="1.6" stroke-linecap="round"/>
-                <ellipse cx="24.5" cy="35" rx="2.1" ry="1.1" fill="#F9DCE6"/>
-                <ellipse cx="39.5" cy="35" rx="2.1" ry="1.1" fill="#F9DCE6"/>
-                <path d="M32 51 C32 51 24 46 24 41.5 C24 39 26 37.5 28.2 37.5 C29.8 37.5 31.1 38.4 32 39.6 C32.9 38.4 34.2 37.5 35.8 37.5 C38 37.5 40 39 40 41.5 C40 46 32 51 32 51 Z" fill="#9FD1B5" stroke="#5D454B" stroke-width="1.4"/>
-              </svg>
-            </div>
+  <!-- =======================================================================
+       STICKY FULL-WIDTH HEADER (NEVER CLIPPED, RESPONSIVE WRAP)
+  ======================================================================== -->
+  <header class="sticky top-0 z-40 w-full theme-header backdrop-blur-md shadow-xs">
+    <div class="w-full px-3 sm:px-6 lg:px-8 py-3 space-y-2.5">
+      <!-- Top Row: Inline Kawaii Bunny Logo + Title + Dark/Light Mode + Install App -->
+      <div class="w-full flex flex-wrap items-center justify-between gap-3">
+
+        <!-- Left Artwork: Inline Kawaii Strawberry-Matcha Bunny Logo + Bubble Title -->
+        <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+          <!-- Inline SVG Logo Emblem (Zero Broken Image Risk) -->
+          <div class="w-11 h-11 shrink-0 rounded-2xl border-2 border-[var(--pink-border-strong)] theme-surface-card shadow-xs flex items-center justify-center relative" title="Brand Hermits Logo">
+            <svg viewBox="0 0 64 64" class="w-9 h-9" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <circle cx="32" cy="34" r="24" fill="#FDF0F4" stroke="#F3B8CE" stroke-width="1.8"/>
+              <ellipse cx="25" cy="16" rx="4.2" ry="10.5" transform="rotate(-10 25 16)" fill="#FFFFFF" stroke="#5D454B" stroke-width="1.6"/>
+              <ellipse cx="25" cy="16" rx="2" ry="6.5" transform="rotate(-10 25 16)" fill="#F9DCE6"/>
+              <ellipse cx="39" cy="16" rx="4.2" ry="10.5" transform="rotate(10 39 16)" fill="#FFFFFF" stroke="#5D454B" stroke-width="1.6"/>
+              <ellipse cx="39" cy="16" rx="2" ry="6.5" transform="rotate(10 39 16)" fill="#F9DCE6"/>
+              <path d="M20 20 C16 17 15 23 20 22 C16 24 18 27 21 23 Z" fill="#F3B8CE" stroke="#5D454B" stroke-width="1.2"/>
+              <path d="M22 20 C26 17 27 23 22 22 C26 24 24 27 21 23 Z" fill="#F3B8CE" stroke="#5D454B" stroke-width="1.2"/>
+              <ellipse cx="32" cy="33" rx="13" ry="10.5" fill="#FFFFFF" stroke="#5D454B" stroke-width="1.6"/>
+              <circle cx="27.5" cy="32" r="1.6" fill="#5D454B"/>
+              <path d="M34.5 32 Q36.8 30 39 32" stroke="#5D454B" stroke-width="1.6" stroke-linecap="round"/>
+              <ellipse cx="24.5" cy="35" rx="2.1" ry="1.1" fill="#F9DCE6"/>
+              <ellipse cx="39.5" cy="35" rx="2.1" ry="1.1" fill="#F9DCE6"/>
+              <path d="M32 51 C32 51 24 46 24 41.5 C24 39 26 37.5 28.2 37.5 C29.8 37.5 31.1 38.4 32 39.6 C32.9 38.4 34.2 37.5 35.8 37.5 C38 37.5 40 39 40 41.5 C40 46 32 51 32 51 Z" fill="#9FD1B5" stroke="#5D454B" stroke-width="1.4"/>
+            </svg>
           </div>
 
-          <div class="hidden sm:block w-12 h-12 shrink-0 kawaii-float" aria-hidden="true">
+          <div class="hidden sm:block w-11 h-11 shrink-0 kawaii-float" aria-hidden="true">
             <svg viewBox="0 0 96 96" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <!-- Dark-Mode Twinkling Stars -->
               <circle cx="14" cy="22" r="2.2" fill="#FFF2B2" class="dark-twinkle-star"/>
               <circle cx="78" cy="18" r="2" fill="#F5A3C2" class="dark-twinkle-star"/>
-              <!-- Smiling Yellow Star -->
               <path d="M16 62 L18.5 67 L24 67.8 L20 71.6 L21 77 L16 74.4 L11 77 L12 71.6 L8 67.8 L13.5 67 Z" fill="#FFF2B2" stroke="#5D454B" stroke-width="1.4" stroke-linejoin="round"/>
               <circle cx="14.5" cy="70.2" r="0.9" fill="#5D454B"/>
               <circle cx="17.5" cy="70.2" r="0.9" fill="#5D454B"/>
-              <!-- Lavender Cloud Base -->
               <path d="M26 78 C21 78 18 74 20 69 C21 65 26 64 29 66 C33 61 44 60 50 64 C55 61 63 63 65 68 C70 69 72 74 68 78 Z" fill="#EFE9FA" stroke="#5D454B" stroke-width="1.6" stroke-linejoin="round"/>
-              <!-- Bunny Ears -->
               <ellipse cx="38" cy="23" rx="5.5" ry="14" transform="rotate(-10 38 23)" fill="#FFFFFF" stroke="#5D454B" stroke-width="1.7"/>
               <ellipse cx="38" cy="23" rx="2.6" ry="9" transform="rotate(-10 38 23)" fill="#F9DCE6"/>
               <ellipse cx="54" cy="23" rx="5.5" ry="14" transform="rotate(10 54 23)" fill="#FFFFFF" stroke="#5D454B" stroke-width="1.7"/>
               <ellipse cx="54" cy="23" rx="2.6" ry="9" transform="rotate(10 54 23)" fill="#F9DCE6"/>
-              <!-- Pink Satin Bow -->
               <path d="M31 28 C26 24 25 32 31 30 C26 33 28 37 32 32 Z" fill="#F3B8CE" stroke="#5D454B" stroke-width="1.4"/>
               <path d="M34 28 C39 24 40 32 34 30 C39 33 37 37 33 32 Z" fill="#F3B8CE" stroke="#5D454B" stroke-width="1.4"/>
               <circle cx="32.5" cy="30" r="2.2" fill="#FDF0F4" stroke="#5D454B" stroke-width="1.3"/>
-              <!-- Bunny Head & Body -->
               <ellipse cx="46" cy="44" rx="16" ry="13.5" fill="#FFFFFF" stroke="#5D454B" stroke-width="1.7"/>
               <ellipse cx="46" cy="61" rx="12" ry="10" fill="#FFFFFF" stroke="#5D454B" stroke-width="1.7"/>
-              <!-- Eyes, Wink & Blush -->
               <circle cx="40.5" cy="43" r="1.9" fill="#5D454B"/>
               <path d="M49.5 43 Q52 40.8 54.5 43" stroke="#5D454B" stroke-width="1.7" stroke-linecap="round"/>
               <ellipse cx="36.5" cy="46.5" rx="2.6" ry="1.4" fill="#F9DCE6"/>
               <ellipse cx="55.5" cy="46.5" rx="2.6" ry="1.4" fill="#F9DCE6"/>
               <path d="M43.8 46.2 Q46 48.2 48.2 46.2" stroke="#5D454B" stroke-width="1.5" stroke-linecap="round"/>
-              <!-- Pink Heart Held by Bunny -->
               <path d="M46 68 C46 68 37 62 37 56.5 C37 53.5 39.5 51.5 42 51.5 C43.8 51.5 45.3 52.6 46 54 C46.7 52.6 48.2 51.5 50 51.5 C52.5 51.5 55 53.5 55 56.5 C55 62 46 68 46 68 Z" fill="#F3B8CE" stroke="#5D454B" stroke-width="1.5"/>
             </svg>
           </div>
 
           <!-- Centerpiece Bubble Title + Ribbon Subtitle -->
-          <div>
+          <div class="min-w-0">
             <div class="flex flex-wrap items-center gap-1.5">
-              <!-- Pink Bow Icon -->
-              <svg viewBox="0 0 40 24" class="w-7 h-5 shrink-0" fill="none" aria-hidden="true">
+              <svg viewBox="0 0 40 24" class="w-6 h-4 shrink-0" fill="none" aria-hidden="true">
                 <path d="M18 12 C9 3 4 12 11 16 C6 19 10 23 18 14 Z" fill="#F3B8CE" stroke="#5D454B" stroke-width="1.5"/>
                 <path d="M22 12 C31 3 36 12 29 16 C34 19 30 23 22 14 Z" fill="#F3B8CE" stroke="#5D454B" stroke-width="1.5"/>
                 <circle cx="20" cy="12.5" r="3.5" fill="#FDF0F4" stroke="#5D454B" stroke-width="1.5"/>
               </svg>
-              <h1 class="text-lg sm:text-2xl font-bold tracking-tight leading-none">
+              <h1 class="text-lg sm:text-2xl font-bold tracking-tight leading-tight">
                 <span class="bubble-title-pink">Brand Hermits</span>
                 <span class="bubble-title-lavender ml-1">Workplan</span>
               </h1>
-              <span class="hidden sm:inline-flex px-2.5 py-0.5 rounded-full text-[11px] font-bold theme-matcha-pill">
+              <span class="hidden md:inline-flex px-2.5 py-0.5 rounded-full text-[11px] font-bold theme-matcha-pill">
                 PIC: Mae
               </span>
             </div>
@@ -586,24 +595,21 @@
           </div>
         </div>
 
-        <!-- Right: Bear + Cloud + Strawberry Artwork + Light/Dark Toggle + Countdown -->
+        <!-- Right Controls: Countdown + Clear Light/Dark Mode Toggle + Install App + Reset -->
         <div class="flex flex-wrap items-center gap-2">
-          <!-- Cute Cloud & Pastel Brown Bear Holding Heart + Strawberry SVG (No Text) -->
-          <div class="hidden xl:block w-16 h-13 shrink-0" aria-hidden="true">
+          <!-- Cute Cloud & Pastel Brown Bear Holding Heart + Strawberry SVG -->
+          <div class="hidden 2xl:block w-14 h-11 shrink-0" aria-hidden="true">
             <svg viewBox="0 0 110 82" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
               <circle cx="96" cy="16" r="2.2" fill="#FFF2B2" class="dark-twinkle-star"/>
               <circle cx="14" cy="42" r="1.8" fill="#95D9B5" class="dark-twinkle-star"/>
-              <!-- Smiling Cloud -->
               <path d="M22 32 C16 32 13 27 16 22 C18 17 24 16 28 19 C32 13 43 13 47 19 C52 17 57 20 57 25 C60 28 57 32 52 32 Z" fill="#FFFFFF" stroke="#5D454B" stroke-width="1.5"/>
               <circle cx="32" cy="25" r="1.2" fill="#5D454B"/>
               <circle cx="42" cy="25" r="1.2" fill="#5D454B"/>
               <ellipse cx="29" cy="27.5" rx="1.8" ry="1" fill="#F9DCE6"/>
               <ellipse cx="45" cy="27.5" rx="1.8" ry="1" fill="#F9DCE6"/>
               <path d="M35.5 26.5 Q37 28 38.5 26.5" stroke="#5D454B" stroke-width="1.3" stroke-linecap="round"/>
-              <!-- Pastel Strawberry -->
               <path d="M22 54 C16 54 14 61 18 68 C21 73 24 74 26 71 C29 66 29 54 22 54 Z" fill="#F3B8CE" stroke="#5D454B" stroke-width="1.5"/>
               <path d="M18 54 L22 50 L26 54 L22 56 Z" fill="#9FD1B5" stroke="#5D454B" stroke-width="1.2"/>
-              <!-- Pastel Brown Bear -->
               <circle cx="62" cy="36" r="5" fill="#DFB89C" stroke="#5D454B" stroke-width="1.5"/>
               <circle cx="84" cy="36" r="5" fill="#DFB89C" stroke="#5D454B" stroke-width="1.5"/>
               <ellipse cx="73" cy="46" rx="14" ry="11.5" fill="#DFB89C" stroke="#5D454B" stroke-width="1.5"/>
@@ -617,40 +623,36 @@
           </div>
 
           <!-- Next Twin Date Countdown Pill -->
-          <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#F3F9F5] border border-[#9FD1B5] text-[11px] sm:text-xs font-bold text-[#356349]">
+          <div class="hidden xl:flex items-center gap-1.5 px-3 py-1.5 rounded-full theme-matcha-pill text-xs font-bold">
             <span>🌸</span>
             <span id="header-countdown-text">Memuat jadwal...</span>
           </div>
 
-          <!-- Chrome PWA Install Button -->
-          <button onclick="triggerPwaInstall()" id="btn-install-app" class="px-3 py-1.5 rounded-full bg-[#F9DCE6] hover:bg-[#F3B8CE] text-[#7D445B] border border-[#E59BB8] text-[11px] sm:text-xs font-bold flex items-center gap-1 transition cursor-pointer shadow-2xs" title="Install Brand Hermits di Google Chrome">
+          <!-- Prominent Light / Dark Mode Switcher Button -->
+          <button onclick="toggleThemeMode()" id="themeToggleBtn" class="px-3.5 py-1.5 rounded-full theme-surface-card border-2 border-[var(--pink-border-strong)] text-[var(--pink-text)] text-xs font-bold flex items-center gap-1.5 shadow-xs hover:opacity-90 transition cursor-pointer" title="Ganti Tema Light Mode / Dark Mode">
+            <span id="theme-toggle-icon">🌙</span>
+            <span id="theme-toggle-label">Dark Mode</span>
+          </button>
+
+          <!-- Chrome PWA Install App Button -->
+          <button onclick="triggerPwaInstall()" id="installAppBtn" class="px-3.5 py-1.5 rounded-full theme-pink-pill-active text-xs font-bold flex items-center gap-1.5 shadow-xs hover:opacity-90 transition cursor-pointer" title="Install Brand Hermits di Google Chrome">
             <span>📲</span>
             <span>Install App</span>
           </button>
 
-          <!-- Light / Dark Mode Switcher -->
-          <button onclick="toggleThemeMode()" id="btn-theme-toggle" class="px-3 py-1.5 rounded-full bg-white hover:bg-[#FDF0F4] text-[#7D445B] border border-[#F3B8CE] text-[11px] sm:text-xs font-bold flex items-center gap-1 transition cursor-pointer" title="Ganti Tema Light / Dark">
-            <span id="theme-toggle-icon">🌙</span>
-            <span id="theme-toggle-label">Dark</span>
-          </button>
-
-          <button onclick="openModal('modal-reset-confirm')" class="w-8 h-8 rounded-full bg-white hover:bg-[#FDF0F4] text-[#7D445B] border border-[#F3B8CE] text-xs font-bold flex items-center justify-center transition cursor-pointer" title="Reset Data">
+          <!-- Reset Data Button -->
+          <button onclick="openModal('modal-reset-confirm')" class="w-8 h-8 rounded-full theme-surface-card theme-pink-pill text-xs font-bold flex items-center justify-center hover:opacity-90 transition cursor-pointer" title="Reset Data">
             🔄
           </button>
         </div>
       </div>
 
       <!-- Desktop Navigation Tabs (Hidden on Mobile < 1024px) -->
-      <nav class="desktop-only-nav flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-[var(--pink-border)]" aria-label="Navigasi Utama">
+      <nav class="desktop-only-nav flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--pink-border)]" aria-label="Navigasi Utama">
         <div class="flex flex-wrap items-center gap-1.5">
           <button onclick="switchTab('calendar-todo')" id="tab-btn-calendar-todo" class="tab-btn px-4 py-1.5 rounded-full text-xs font-bold transition flex items-center gap-1.5 cursor-pointer">
             <span>📅</span>
             <span>Kalender & To-Do</span>
-          </button>
-
-          <button onclick="switchTab('recap')" id="tab-btn-recap" class="tab-btn px-4 py-1.5 rounded-full text-xs font-bold transition flex items-center gap-1.5 cursor-pointer">
-            <span>📊</span>
-            <span>Rekap Bulanan</span>
           </button>
 
           <button onclick="switchTab('clients')" id="tab-btn-clients" class="tab-btn px-4 py-1.5 rounded-full text-xs font-bold transition flex items-center gap-1.5 cursor-pointer">
@@ -659,13 +661,18 @@
           </button>
 
           <button onclick="switchTab('prospects')" id="tab-btn-prospects" class="tab-btn px-4 py-1.5 rounded-full text-xs font-bold transition flex items-center gap-1.5 cursor-pointer">
-            <span>🎯</span>
+            <span>🌱</span>
             <span>Potential Clients (<span id="tab-prospects-count">22</span>)</span>
+          </button>
+
+          <button onclick="switchTab('recap')" id="tab-btn-recap" class="tab-btn px-4 py-1.5 rounded-full text-xs font-bold transition flex items-center gap-1.5 cursor-pointer">
+            <span>📊</span>
+            <span>Rekap Bulanan</span>
           </button>
 
           <button onclick="switchTab('repository')" id="tab-btn-repository" class="tab-btn px-4 py-1.5 rounded-full text-xs font-bold transition flex items-center gap-1.5 cursor-pointer">
             <span>📎</span>
-            <span>Arsip & Lampiran (<span id="tab-repo-count">0</span>)</span>
+            <span>Arsip & Catatan (<span id="tab-repo-count">0</span>)</span>
           </button>
         </div>
 
@@ -686,13 +693,13 @@
     ====================================================================== -->
     <section id="section-calendar-todo" class="tab-section space-y-5">
 
-      <!-- Smart Summary Cards (3 Columns on Desktop, Stacked on Mobile) -->
+      <!-- Smart Summary Cards (Responsive Auto-Fit Grid, Zero Horizontal Overflow) -->
       <div id="smart-reminder-grid" class="w-full grid grid-cols-1 md:grid-cols-3 gap-3">
         <!-- Populated by JS -->
       </div>
 
       <!-- 2-Column Split Grid: Left ~60% (7 cols) / Right ~40% (5 cols) -->
-      <div class="w-full grid grid-cols-1 lg:grid-cols-12 gap-5 items-start pt-3">
+      <div class="w-full grid grid-cols-1 lg:grid-cols-12 gap-5 items-start mt-7">
 
         <!-- ===============================================================
              LEFT COLUMN (~60%): MONTHLY CALENDAR + PEEKING BUNNY ARTWORK
@@ -1551,6 +1558,60 @@
     let deferredInstallPrompt = null;
 
     // =========================================================================
+    // GENERATE INLINE FAVICON & APPLE TOUCH ICON VIA CANVAS (ZERO BROKEN ICON)
+    // =========================================================================
+    function generateInlineFavicon() {
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = 128;
+        canvas.height = 128;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        ctx.fillStyle = '#FDF0F4';
+        ctx.beginPath();
+        ctx.roundRect(6, 6, 116, 116, 30);
+        ctx.fill();
+        ctx.strokeStyle = '#F3B8CE';
+        ctx.lineWidth = 6;
+        ctx.stroke();
+
+        // Bunny ears
+        ctx.fillStyle = '#FFFFFF';
+        ctx.strokeStyle = '#5D454B';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.ellipse(48, 34, 9, 22, -0.15, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.ellipse(80, 34, 9, 22, 0.15, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Bunny head
+        ctx.beginPath();
+        ctx.ellipse(64, 70, 30, 24, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Matcha heart
+        ctx.fillStyle = '#9FD1B5';
+        ctx.beginPath();
+        ctx.arc(64, 102, 9, 0, Math.PI * 2);
+        ctx.fill();
+
+        const dataUrl = canvas.toDataURL('image/png');
+        const fav = document.getElementById('dynamic-favicon');
+        const apple = document.getElementById('dynamic-apple-icon');
+        if (fav) fav.href = dataUrl;
+        if (apple) apple.href = dataUrl;
+      } catch (e) {
+        // Fallback silently
+      }
+    }
+
+    // =========================================================================
     // LIGHT / DARK THEME MANAGEMENT
     // =========================================================================
     function applyThemeMode(mode) {
@@ -1563,10 +1624,10 @@
       if (iconEl && labelEl) {
         if (theme === 'dark') {
           iconEl.textContent = '☀️';
-          labelEl.textContent = 'Light';
+          labelEl.textContent = 'Light Mode';
         } else {
           iconEl.textContent = '🌙';
-          labelEl.textContent = 'Dark';
+          labelEl.textContent = 'Dark Mode';
         }
       }
 
@@ -1580,7 +1641,7 @@
       const current = document.documentElement.getAttribute('data-theme') || 'light';
       const next = current === 'dark' ? 'light' : 'dark';
       applyThemeMode(next);
-      showToast(next === 'dark' ? '🌙 Mode Cozy Dark aktif!' : '☀️ Mode Pastel Light aktif!', next === 'dark' ? 'blush' : 'matcha');
+      showToast(next === 'dark' ? '🌙 Dark Mode aktif!' : '☀️ Light Mode aktif!', next === 'dark' ? 'blush' : 'matcha');
     }
 
     function initThemeMode() {
@@ -1599,13 +1660,13 @@
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       deferredInstallPrompt = e;
-      const btn = document.getElementById('btn-install-app');
+      const btn = document.getElementById('installAppBtn');
       if (btn) btn.classList.remove('hidden');
     });
 
     window.addEventListener('appinstalled', () => {
       deferredInstallPrompt = null;
-      const btn = document.getElementById('btn-install-app');
+      const btn = document.getElementById('installAppBtn');
       if (btn) btn.classList.add('hidden');
       triggerPastelConfetti();
       showToast('🎉 Brand Hermits berhasil diinstal di perangkat Anda!', 'matcha');
@@ -1663,45 +1724,6 @@
     ];
     const DAYS_ID = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
     const DAYS_SHORT = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
-
-    // =========================================================================
-    // LIGHT MODE & DARK MODE ENGINE
-    // =========================================================================
-    function initThemeMode() {
-      const saved = localStorage.getItem(STORAGE_KEYS.THEME_MODE);
-      if (saved === 'dark' || saved === 'light') {
-        setThemeMode(saved, false);
-      } else {
-        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-        setThemeMode(prefersDark ? 'dark' : 'light', false);
-      }
-    }
-
-    function setThemeMode(mode, notify = true) {
-      document.documentElement.setAttribute('data-theme', mode);
-      localStorage.setItem(STORAGE_KEYS.THEME_MODE, mode);
-
-      const btnLight = document.getElementById('btn-theme-light');
-      const btnDark = document.getElementById('btn-theme-dark');
-      if (btnLight && btnDark) {
-        if (mode === 'light') {
-          btnLight.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold transition flex items-center gap-1 theme-pink-pill-active cursor-pointer';
-          btnDark.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold transition flex items-center gap-1 theme-text-muted hover:opacity-80 cursor-pointer';
-        } else {
-          btnLight.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold transition flex items-center gap-1 theme-text-muted hover:opacity-80 cursor-pointer';
-          btnDark.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold transition flex items-center gap-1 theme-matcha-pill-active cursor-pointer';
-        }
-      }
-
-      if (notify) {
-        showToast(
-          mode === 'dark'
-            ? '🌙 Dark Mode aktif — Cozy Midnight Berry & Deep Matcha!'
-            : '☀️ Light Mode aktif — Powdery Pastel Pink & Misty Matcha!',
-          mode === 'dark' ? 'matcha' : 'blush'
-        );
-      }
-    }
 
     // =========================================================================
     // ONLY 4 ACTIVE CLIENTS (ALL OLD CLIENTS REMOVED)
@@ -1916,9 +1938,9 @@
     }
 
     async function executeResetAll() {
-      const currentTheme = localStorage.getItem(STORAGE_KEYS.THEME_MODE) || 'light';
+      const currentTheme = localStorage.getItem(THEME_KEY) || 'light';
       Object.values(STORAGE_KEYS).forEach((k) => {
-        if (k !== STORAGE_KEYS.THEME_MODE) localStorage.removeItem(k);
+        localStorage.removeItem(k);
       });
       if (idbInstance) {
         const tx = idbInstance.transaction(IDB_STORE, 'readwrite');
@@ -1926,7 +1948,7 @@
       }
       blobUrlCache = {};
       loadState();
-      setThemeMode(currentTheme, false);
+      applyThemeMode(currentTheme);
       await renderAll();
       closeModal('modal-reset-confirm');
       showToast('🔄 Data workspace dikembalikan ke pengaturan awal.', 'matcha');
@@ -3399,9 +3421,11 @@
     }
 
     window.addEventListener('DOMContentLoaded', async () => {
+      generateInlineFavicon();
       initThemeMode();
       await initIndexedDB();
       loadState();
+      switchTab('calendar-todo');
       await renderAll();
     });
   </script>
