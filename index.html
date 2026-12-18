@@ -1534,6 +1534,7 @@
       <input
         type="text"
         id="ai-chat-input"
+        autocomplete="off"
         placeholder="Tanya jadwal, minta ide ads, atau buat to-do..."
         class="flex-1 px-3.5 py-2 rounded-full theme-input text-xs font-semibold"
       />
@@ -2029,7 +2030,9 @@
 
     function saveState() {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        const toSave = { ...state };
+        delete toSave.aiChatHistory;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
       } catch (err) {
         console.warn('Gagal menyimpan state:', err);
       }
@@ -4283,7 +4286,6 @@ Jawablah dalam Bahasa Indonesia yang jelas, terstruktur (poin-poin rapi), dan la
         text: replyText || generateSmartLocalAiReply(text),
         suggestedTask: text.length <= 90 ? text : ''
       });
-      saveState();
       renderAiChatMessages();
       if (sendBtn) sendBtn.disabled = false;
     }
@@ -4323,9 +4325,7 @@ Jawablah dalam Bahasa Indonesia yang jelas, terstruktur (poin-poin rapi), dan la
         if (msg.role === 'user') {
           return `
             <div class="flex justify-end">
-              <div class="max-w-[85%] px-3.5 py-2 rounded-2xl rounded-br-sm theme-matcha-pill-active font-semibold leading-relaxed whitespace-pre-wrap">
-                ${escapeHtml(msg.text)}
-              </div>
+              <div class="w-fit max-w-[80%] px-3 py-1.5 rounded-2xl rounded-br-sm theme-matcha-pill-active text-xs font-semibold leading-snug break-words">${escapeHtml(msg.text.trim())}</div>
             </div>
           `;
         }
