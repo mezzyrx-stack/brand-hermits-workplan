@@ -1,24 +1,30 @@
 {
-  "name": "Brand Hermits — Kawaii Digital Marketing Workplan",
-  "short_name": "BH Workplan",
-  "description": "Digital Marketing Workplan, Kalender Ads Tanggal Kembar & CRM Brand Hermits",
-  "start_url": "/",
-  "display": "standalone",
-  "background_color": "#FCF9FA",
-  "theme_color": "#F7DCE6",
-  "orientation": "any",
-  "icons": [
-    {
-      "src": "/logo.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any maskable"
-    },
-    {
-      "src": "/logo.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
-    }
-  ]
+"name": "Ciaw",
+"short_name": "Ciaw",
+"description": "Digital Marketing Workplan, Kalender Ads Tanggal Kembar & CRM Brand Hermits",
+"start_url": "/",
+"display": "standalone",
+"background_color": "#FCF9FA",
+"theme_color": "#F7DCE6",
+"orientation": "portrait-primary",
+"icons": [
+{
+"src": "/icon-192.png",
+"sizes": "192x192",
+"type": "image/png",
+"purpose": "any"
+},
+{
+"src": "/icon-512.png",
+"sizes": "512x512",
+"type": "image/png",
+"purpose": "any"
+},
+{
+"src": "/icon-512.png",
+"sizes": "512x512",
+"type": "image/png",
+"purpose": "maskable"
+}
+]
 }
