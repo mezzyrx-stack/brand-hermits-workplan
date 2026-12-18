@@ -4261,12 +4261,16 @@ Jawablah dalam Bahasa Indonesia yang jelas, terstruktur (poin-poin rapi), dan la
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload)
           });
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          if (!res.ok) {
+            const errBody = await res.text();
+            throw new Error(`HTTP ${res.status}: ${errBody.slice(0, 180)}`);
+          }
           const data = await res.json();
           replyText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+          if (!replyText) throw new Error('Respons Gemini kosong.');
         } catch (err) {
-          console.warn('Gemini fallback to local:', err);
-          replyText = generateSmartLocalAiReply(text);
+          console.warn('Gemini error:', err);
+          replyText = `⚠️ **Gagal terhubung ke Gemini API** (${err.message || 'Unknown error'}).\n\nPastikan API Key berasal dari **Google AI Studio** (biasanya diawali \`AIzaSy...\`) dan aktif untuk \`gemini-2.5-flash\`.\n\n---\n${generateSmartLocalAiReply(text)}`;
         }
       } else {
         await new Promise((r) => setTimeout(r, 320));
