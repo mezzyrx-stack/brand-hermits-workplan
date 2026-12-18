@@ -380,7 +380,7 @@
                 <span class="bubble-title-lavender ml-1">Workplan</span>
               </h1>
               <span class="hidden sm:inline-flex px-2.5 py-0.5 rounded-full text-[11px] font-bold theme-matcha-pill">
-                PIC: Mae
+                PIC: Mei
               </span>
             </div>
 
@@ -2889,7 +2889,7 @@
       } else {
         state.completedTasks[storageKey] = true;
         spawnPastelConfetti(ev?.clientX, ev?.clientY);
-        showToast('Tugas selesai! Good job Mae 🌸');
+        showToast('Tugas selesai! Good job Mei 🌸');
       }
       saveState();
       renderSmartReminderBanner();
@@ -4167,7 +4167,7 @@
         `• ${p.leadId} | ${p.brand} (${p.industry}) | Status: ${p.outreachStatus} | Temuan: ${p.publicFinding}`
       ).join('\n');
 
-      return `Kamu adalah "Hermits AI Assistant", asisten digital marketing kawaii yang ramah, cerdas, dan ringkas untuk Mae di agensi Brand Hermits.
+      return `Kamu adalah "Hermits AI Assistant", asisten digital marketing kawaii yang ramah, cerdas, dan ringkas untuk Mei di agensi Brand Hermits.
 Konteks Live Workplan Saat Ini:
 - Hari Ini: ${todayStr} (${toDateKey(REAL_TODAY)})
 - Tanggal yang Sedang Dipilih di Kalender: ${selStr} (${selKey})
@@ -4183,7 +4183,7 @@ ${sampleLeads}
   2) Daily Report Brand Hermits: https://docs.google.com/spreadsheets/d/1vc2XceOuVBnoZ7QI4ZAhH8qtzv2mhQCo/edit?gid=1348283028#gid=1348283028
   3) Brand Hermits CRM: https://web-production-5c5ee.up.railway.app/
 
-Jawablah dalam Bahasa Indonesia yang jelas, terstruktur (poin-poin rapi), dan langsung membantu pekerjaan digital marketing Mae.`;
+Jawablah dalam Bahasa Indonesia yang jelas, terstruktur (poin-poin rapi), dan langsung membantu pekerjaan digital marketing Mei.`;
     }
 
     function generateSmartLocalAiReply(userMsg) {
@@ -4219,7 +4219,7 @@ Jawablah dalam Bahasa Indonesia yang jelas, terstruktur (poin-poin rapi), dan la
         return `📊 **Checklist Launch & Daily Report Meta Ads ATC (Mulai 17 Des 2026):**\n\n1. Pastikan Pixel / Conversion Event & UTM tracking aktif sebelum kampanye tayang.\n2. Cek pembagian budget harian & kreatif iklan batch pertama.\n3. Isi metrik **Spend, Reach, CTR, Leads, dan CPL** di Google Spreadsheet ATC (bisa dibuka langsung lewat tombol **👁️ Buka di Dalam Web** di tab *Semua Catatan & Lampiran*).`;
       }
 
-      return `Halo Mae! 🐰 Saya siap membantu mengelola workplan **Brand Hermits**.\n\nSaat ini ada **${tasks.length} tugas** pada **${selStr}**, **${state.prospects.length} leads** di tab *Meta Ads MEI*, dan kampanye **Meta Ads ATC** dijadwalkan mulai **besok (17 Des 2026)**.\n\nKamu bisa minta saya:\n• Merangkum tugas harian\n• Membuat draft outreach WA prospek\n• Mengecek jadwal Tanggal Kembar\n• Menyusun checklist evaluasi Meta Ads`;
+      return `Halo Mei! 🐰 Saya siap membantu mengelola workplan **Brand Hermits**.\n\nSaat ini ada **${tasks.length} tugas** pada **${selStr}**, **${state.prospects.length} leads** di tab *Meta Ads MEI*, dan kampanye **Meta Ads ATC** dijadwalkan mulai **besok (17 Des 2026)**.\n\nKamu bisa minta saya:\n• Merangkum tugas harian\n• Membuat draft outreach WA prospek\n• Mengecek jadwal Tanggal Kembar\n• Menyusun checklist evaluasi Meta Ads`;
     }
 
     async function handleAiChatSubmit(e) {
@@ -4306,7 +4306,7 @@ Jawablah dalam Bahasa Indonesia yang jelas, terstruktur (poin-poin rapi), dan la
       if (!state.aiChatHistory.length) {
         box.innerHTML = `
           <div class="p-3 rounded-2xl theme-surface-card border border-[var(--pink-border)] space-y-1.5">
-            <div class="font-bold text-[var(--pink-text)]">Halo Mae! 🐰🌸</div>
+            <div class="font-bold text-[var(--pink-text)]">Halo Mei! 🐰🌸</div>
             <p class="theme-text-secondary leading-relaxed">
               Saya <strong>Hermits AI Assistant</strong>. Saya sudah terhubung dengan jadwal kalender, 4 klien aktif, link Daily Report ATC & Brand Hermits, serta daftar prospek <strong>Meta Ads MEI</strong>. Apa yang ingin kita kerjakan hari ini?
             </p>
