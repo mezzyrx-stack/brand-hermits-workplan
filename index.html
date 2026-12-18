@@ -4137,7 +4137,7 @@
       if (!sub) return;
       sub.textContent = state.geminiApiKey
         ? 'Terhubung dengan Gemini 3.5 Flash-Lite ✨'
-        : 'Smart Workplan & Meta Ads Assistant 🌸';
+        : 'Terhubung via Server Vercel (Gemini 3.5) ✨';
     }
 
     function clearAiChatHistory() {
@@ -4248,36 +4248,37 @@ Jawablah dalam Bahasa Indonesia yang jelas, terstruktur (poin-poin rapi), dan la
       msgBox.scrollTop = msgBox.scrollHeight;
 
       let replyText = '';
+      const payload = {
+        systemInstruction: { parts: [{ text: buildWorkplanLiveContext() }] },
+        contents: state.aiChatHistory.slice(-8).map((m) => ({
+          role: m.role === 'user' ? 'user' : 'model',
+          parts: [{ text: m.text }]
+        }))
+      };
 
-      if (state.geminiApiKey) {
-        try {
-          const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(state.geminiApiKey)}`;
-          const payload = {
-            systemInstruction: { parts: [{ text: buildWorkplanLiveContext() }] },
-            contents: state.aiChatHistory.slice(-8).map((m) => ({
-              role: m.role === 'user' ? 'user' : 'model',
-              parts: [{ text: m.text }]
-            }))
-          };
-          const res = await fetch(url, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
-          });
-          if (!res.ok) {
-            const errBody = await res.text();
-            throw new Error(`HTTP ${res.status}: ${errBody.slice(0, 180)}`);
-          }
-          const data = await res.json();
-          replyText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-          if (!replyText) throw new Error('Respons Gemini kosong.');
-        } catch (err) {
-          console.warn('Gemini error:', err);
-          replyText = `⚠️ **Gagal terhubung ke Gemini API** (${err.message || 'Unknown error'}).\n\nPastikan API Key berasal dari **Google AI Studio** (biasanya diawali \`AIzaSy...\`) dan aktif untuk \`gemini-3.5-flash-lite\`.\n\n---\n${generateSmartLocalAiReply(text)}`;
+      try {
+        // Prioritaskan API Key lokal jika diisi, jika kosong gunakan Vercel Serverless (/api/gemini)
+        const endpoint = state.geminiApiKey
+          ? `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(state.geminiApiKey)}`
+          : '/api/gemini';
+
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        if (!res.ok) {
+          const errBody = await res.text();
+          throw new Error(`HTTP ${res.status}: ${errBody.slice(0, 180)}`);
         }
-      } else {
-        await new Promise((r) => setTimeout(r, 320));
-        replyText = generateSmartLocalAiReply(text);
+
+        const data = await res.json();
+        replyText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        if (!replyText) throw new Error('Respons Gemini kosong.');
+      } catch (err) {
+        console.warn('Gemini error:', err);
+        replyText = `⚠️ **Gagal terhubung ke Gemini API** (${err.message || 'Unknown error'}).\n\nPastikan \`GEMINI_API_KEY\` sudah ditambahkan di **Vercel → Settings → Environment Variables**, lalu **Redeploy**.\n\n---\n${generateSmartLocalAiReply(text)}`;
       }
 
       document.getElementById('ai-typing-indicator')?.remove();
