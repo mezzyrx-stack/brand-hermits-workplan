@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "app.vercel.brand_hermits_workplan.twa",
+        "sha256_cert_fingerprints": ["72:23:C3:23:71:49:9F:6C:73:3B:5E:A2:4B:BB:60:A0:D2:04:85:5A:60:2E:C3:62:D6:17:44:A9:38:36:C0:CA"]
+      }
+    }]
