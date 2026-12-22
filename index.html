@@ -331,6 +331,44 @@
         display: flex !important;
       }
     }
+  
+    /* =========================================================================
+       CIAW AI TYPING DOTS & SEND SPINNER ANIMATIONS
+    ========================================================================== */
+    @keyframes ciawBounce {
+      0%, 80%, 100% { transform: translateY(0) scale(0.85); opacity: 0.5; }
+      40% { transform: translateY(-5px) scale(1.1); opacity: 1; }
+    }
+    .ciaw-typing-dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 9999px;
+      background-color: var(--pink-primary);
+      animation: ciawBounce 1.2s infinite ease-in-out;
+    }
+    .ciaw-typing-dot:nth-child(2) {
+      animation-delay: 0.18s;
+      background-color: var(--matcha-primary);
+    }
+    .ciaw-typing-dot:nth-child(3) {
+      animation-delay: 0.36s;
+      background-color: #B8A5E3;
+    }
+    @keyframes ciawSpin {
+      to { transform: rotate(360deg); }
+    }
+    .ciaw-spinner {
+      display: inline-block;
+      width: 13px;
+      height: 13px;
+      border: 2px solid currentColor;
+      border-top-color: transparent;
+      border-radius: 9999px;
+      animation: ciawSpin 0.65s linear infinite;
+      vertical-align: middle;
+    }
+
   </style>
 </head>
 <body class="w-full min-h-screen flex flex-col antialiased relative">
@@ -505,6 +543,8 @@
                   <span class="px-2.5 py-0.5 rounded-full theme-peach-pill font-bold">🎀 H-1 Kembar</span>
                   <span class="px-2.5 py-0.5 rounded-full theme-pink-pill-active font-bold">✨ KEMBAR X.X</span>
                   <span class="px-2.5 py-0.5 rounded-full theme-matcha-pill-active font-bold">🌿 H+1 Kembar</span>
+                  <span class="px-2.5 py-0.5 rounded-full theme-peach-pill font-bold">💸 Payday 25</span>
+                  <span class="px-2.5 py-0.5 rounded-full theme-lavender-pill font-bold">🤝 Meeting</span>
                 </div>
               </div>
 
@@ -601,6 +641,27 @@
             <!-- Planner-Style To-Do List -->
             <div class="space-y-2.5" id="todo-day-list">
               <!-- Populated by JS -->
+            </div>
+
+            
+            <!-- Client Meeting Schedule Section for Selected Date -->
+            <div class="p-3.5 rounded-2xl theme-surface-card border border-[var(--lavender-border)] space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-xs sm:text-sm font-bold text-[var(--lavender-text)]">
+                    🤝 Jadwal Meeting Client Tanggal Ini
+                  </h3>
+                  <p class="text-[11px] theme-text-secondary">
+                    Simpan agenda meeting, jam, & link Google Meet / Zoom.
+                  </p>
+                </div>
+                <button type="button" onclick="openAddMeetingModal()" class="px-3 py-1 rounded-full theme-lavender-pill text-[11px] font-bold hover:opacity-90 transition cursor-pointer">
+                  + Tambah Meeting
+                </button>
+              </div>
+              <div id="date-meetings-container" class="space-y-2">
+                <!-- Populated by JS -->
+              </div>
             </div>
 
             <!-- Add Custom To-Do Form for Selected Date -->
@@ -1502,8 +1563,18 @@
       </div>
       <div class="flex items-center gap-1">
         <button type="button" onclick="toggleAiSettingsPanel()" class="px-2.5 py-1 rounded-full theme-lavender-pill text-[10px] font-bold cursor-pointer" title="Atur Gemini API Key">🔑 API</button>
-        <button type="button" onclick="clearAiChatHistory()" class="px-2 py-1 rounded-full theme-surface-card border border-[var(--pink-border)] text-[10px] font-bold theme-text-muted cursor-pointer" title="Bersihkan Chat">🧹</button>
+        <span id="ai-history-counter" class="px-2 py-0.5 rounded-full theme-surface-card border border-[var(--pink-border)] text-[10px] font-bold theme-text-muted" title="Riwayat chat tersimpan (maks 60 pesan)">0/60</span>
+        <button type="button" onclick="requestClearAiChat()" class="px-2 py-1 rounded-full theme-surface-card border border-[var(--pink-border)] text-[10px] font-bold theme-text-muted hover:text-[var(--pink-text)] cursor-pointer" title="Bersihkan Chat">🧹 Clear</button>
         <button type="button" onclick="toggleAiChatDrawer(false)" class="w-7 h-7 rounded-full theme-pink-pill font-bold flex items-center justify-center cursor-pointer">✕</button>
+      </div>
+    </div>
+
+    <!-- Inline Clear Chat Confirmation Bar -->
+    <div id="ai-clear-confirm-bar" class="hidden px-4 py-2 theme-peach-pill border-b border-[var(--pink-border)] flex items-center justify-between gap-2 shrink-0 text-[11px] font-bold">
+      <span>Hapus semua riwayat chat Ciaw?</span>
+      <div class="flex items-center gap-1.5">
+        <button type="button" onclick="cancelClearAiChat()" class="px-2.5 py-0.5 rounded-full theme-surface-card border border-[var(--pink-border)] theme-text-secondary cursor-pointer">Batal</button>
+        <button type="button" onclick="confirmClearAiChat()" class="px-2.5 py-0.5 rounded-full theme-pink-pill-active cursor-pointer">Ya, Hapus</button>
       </div>
     </div>
 
@@ -1879,6 +1950,7 @@
       prospects: JSON.parse(JSON.stringify(DEFAULT_META_ADS_MEI_LEADS)),
       completedTasks: {},
       customDayTasks: {},
+      clientMeetings: {},
       monthlyJournals: {},
       attachmentMeta: [],
       aiChatHistory: []
@@ -2017,8 +2089,10 @@
             prospects: Array.isArray(parsed.prospects) && parsed.prospects.length ? parsed.prospects : JSON.parse(JSON.stringify(DEFAULT_META_ADS_MEI_LEADS)),
             completedTasks: parsed.completedTasks || {},
             customDayTasks: parsed.customDayTasks || {},
+            clientMeetings: parsed.clientMeetings || {},
             monthlyJournals: parsed.monthlyJournals || {},
-            attachmentMeta: Array.isArray(parsed.attachmentMeta) ? parsed.attachmentMeta : []
+            attachmentMeta: Array.isArray(parsed.attachmentMeta) ? parsed.attachmentMeta : [],
+            aiChatHistory: Array.isArray(parsed.aiChatHistory) ? parsed.aiChatHistory.slice(-60) : []
           };
         }
       } catch (err) {
@@ -2028,10 +2102,15 @@
       if (savedTheme) state.theme = savedTheme;
     }
 
+    const MAX_AI_HISTORY = 60;
+
     function saveState() {
       try {
-        const toSave = { ...state };
-        delete toSave.aiChatHistory;
+        const trimmedHistory = Array.isArray(state.aiChatHistory)
+          ? state.aiChatHistory.slice(-MAX_AI_HISTORY)
+          : [];
+        state.aiChatHistory = trimmedHistory;
+        const toSave = { ...state, aiChatHistory: trimmedHistory };
         localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
       } catch (err) {
         console.warn('Gagal menyimpan state:', err);
@@ -2147,6 +2226,20 @@
         accent: 'matcha',
         isCustom: false
       });
+
+      // Payday Sale Ad Client Live reminder every 25th of the month
+      if (dateObj.getDate() === 25) {
+        tasks.push({
+          id: 'monthly-payday-sale-live',
+          client: 'Semua Client Ads Live',
+          category: 'Payday Sale Tgl 25',
+          title: '[Payday Sale] Reminder Payday Sale Ad Client Live (Tgl 25)',
+          desc: 'Pantau budget, ROAS, dan jadwal scaling Ads Live Payday Sale untuk client aktif (Herbaleo, Leni Snack, & lainnya).',
+          accent: 'peach',
+          isCustom: false
+        });
+      }
+
 
       if (twin) {
         if (twin.phase === 'H_MIN_1') {
@@ -2695,6 +2788,8 @@
               ${key >= ATC_META_START_DATE ? `<div class="hidden sm:block px-1.5 py-0.5 rounded-full text-[9px] font-bold theme-matcha-pill truncate">📊 Meta ATC</div>` : ''}
               <div class="hidden sm:block px-1.5 py-0.5 rounded-full text-[9px] font-bold theme-pink-pill truncate">💌 Pre-Onboard</div>
               ${twinPillHtml}
+              ${day === 25 ? `<div class="px-1.5 py-0.5 rounded-full text-[9px] font-bold theme-peach-pill truncate">💸 Payday Sale</div>` : ''}
+              ${(state.clientMeetings[key] && state.clientMeetings[key].length > 0) ? `<div class="px-1.5 py-0.5 rounded-full text-[9px] font-bold theme-lavender-pill truncate">🤝 ${state.clientMeetings[key].length} Meeting</div>` : ''}
             </div>
           </button>
         `;
@@ -2855,7 +2950,99 @@
       document.getElementById('todo-progress-pill').textContent = `${doneCount} dari ${tasks.length} selesai`;
       document.getElementById('todo-progress-bar').style.width = `${pct}%`;
 
+      renderDateMeetings();
       renderDateAttachments();
+    }
+
+    
+    /* =========================================================================
+       CLIENT MEETING SCHEDULE ENGINE (KALENDER)
+    ========================================================================== */
+    function openAddMeetingModal() {
+      const dateKey = currentDateKey();
+      const dateInput = document.getElementById('meeting-date-input');
+      const labelEl = document.getElementById('meeting-modal-date-label');
+      if (dateInput) dateInput.value = dateKey;
+      if (labelEl) labelEl.textContent = `Default tanggal terpilih: ${formatDateLong(selectedDate)}`;
+      document.getElementById('meeting-title-input').value = '';
+      document.getElementById('meeting-link-input').value = '';
+      openModal('modal-add-meeting');
+    }
+
+    function handleSaveMeeting(e) {
+      e.preventDefault();
+      const dateKey = (document.getElementById('meeting-date-input')?.value || currentDateKey()).trim();
+      const client = document.getElementById('meeting-client-input')?.value || 'Brand Hermits';
+      const title = (document.getElementById('meeting-title-input')?.value || '').trim();
+      const startTime = document.getElementById('meeting-start-input')?.value || '10:00';
+      const endTime = document.getElementById('meeting-end-input')?.value || '';
+      const link = (document.getElementById('meeting-link-input')?.value || '').trim();
+      if (!dateKey || !title) return;
+
+      if (!state.clientMeetings[dateKey]) state.clientMeetings[dateKey] = [];
+      state.clientMeetings[dateKey].push({
+        id: `mtg-${Date.now()}`,
+        client,
+        title,
+        startTime,
+        endTime,
+        link
+      });
+      state.clientMeetings[dateKey].sort((a, b) => (a.startTime || '').localeCompare(b.startTime || ''));
+
+      saveState();
+      closeModal('modal-add-meeting');
+      const [y, m, d] = dateKey.split('-').map(Number);
+      if (y && m && d) {
+        selectCalendarDate(y, m - 1, d);
+      } else {
+        renderCalendar();
+        renderTodoRightPanel();
+      }
+      showToast(`Jadwal meeting dengan ${client} tersimpan! 🤝`);
+    }
+
+    function deleteClientMeeting(dateKey, meetingId) {
+      if (!state.clientMeetings[dateKey]) return;
+      state.clientMeetings[dateKey] = state.clientMeetings[dateKey].filter((m) => m.id !== meetingId);
+      if (state.clientMeetings[dateKey].length === 0) delete state.clientMeetings[dateKey];
+      saveState();
+      renderCalendar();
+      renderTodoRightPanel();
+      showToast('Jadwal meeting dihapus.');
+    }
+
+    function renderDateMeetings() {
+      const dateKey = currentDateKey();
+      const container = document.getElementById('date-meetings-container');
+      if (!container) return;
+      const items = state.clientMeetings[dateKey] || [];
+
+      if (!items.length) {
+        container.innerHTML = `<p class="text-[11px] theme-text-muted italic py-1">Belum ada jadwal meeting client pada tanggal ini.</p>`;
+        return;
+      }
+
+      container.innerHTML = items.map((m) => {
+        const isUrl = /^https?:\/\//i.test(m.link || '');
+        const timeRange = m.endTime ? `${m.startTime} – ${m.endTime}` : m.startTime;
+        return `
+          <div class="p-2.5 rounded-2xl theme-lavender-pill flex items-start justify-between gap-2">
+            <div class="min-w-0 space-y-0.5">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded-full theme-surface-card text-[10px] font-bold text-[var(--lavender-text)]">⏰ ${escapeHtml(timeRange)}</span>
+                <span class="text-[10px] font-bold text-[var(--pink-text)]">${escapeHtml(m.client)}</span>
+              </div>
+              <p class="text-xs font-bold theme-text-primary leading-snug">${escapeHtml(m.title)}</p>
+              ${m.link ? (isUrl
+                ? `<a href="${escapeHtml(m.link)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[10px] font-bold text-[var(--matcha-text)] underline break-all">🔗 Buka Link Meeting ↗</a>`
+                : `<p class="text-[10px] theme-text-secondary">📍 ${escapeHtml(m.link)}</p>`
+              ) : ''}
+            </div>
+            <button type="button" onclick="deleteClientMeeting('${dateKey}', '${m.id}')" class="text-xs theme-text-muted hover:text-[var(--pink-text)] px-1 cursor-pointer" title="Hapus Meeting">✕</button>
+          </div>
+        `;
+      }).join('');
     }
 
     function renderDateAttachments() {
@@ -4140,10 +4327,48 @@
         : 'Terhubung via Server Vercel (Gemini 3.5) ✨';
     }
 
-    function clearAiChatHistory() {
+    function updateAiHistoryCounter() {
+      const el = document.getElementById('ai-history-counter');
+      if (el) el.textContent = `${state.aiChatHistory.length}/${MAX_AI_HISTORY}`;
+    }
+
+    function getCurrentTimeLabel() {
+      return new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function requestClearAiChat() {
+      if (!state.aiChatHistory.length) {
+        showToast('Riwayat chat Ciaw sudah kosong 🌸');
+        return;
+      }
+      document.getElementById('ai-clear-confirm-bar')?.classList.remove('hidden');
+    }
+
+    function cancelClearAiChat() {
+      document.getElementById('ai-clear-confirm-bar')?.classList.add('hidden');
+    }
+
+    function confirmClearAiChat() {
       state.aiChatHistory = [];
       saveState();
+      document.getElementById('ai-clear-confirm-bar')?.classList.add('hidden');
       renderAiChatMessages();
+      showToast('Riwayat chat Ciaw telah dibersihkan 🧹');
+    }
+
+    function clearAiChatHistory() {
+      requestClearAiChat();
+    }
+
+    function copyAiReply(index, btnEl) {
+      const msg = state.aiChatHistory[index];
+      if (!msg) return;
+      copyTextFallback(msg.text, 'Jawaban Ciaw disalin! 📋');
+      if (btnEl) {
+        const prev = btnEl.innerHTML;
+        btnEl.innerHTML = '✅ Tersalin';
+        setTimeout(() => { btnEl.innerHTML = prev; }, 1600);
+      }
     }
 
     function sendQuickAiPrompt(promptText) {
@@ -4233,17 +4458,22 @@ Jawablah dalam Bahasa Indonesia yang jelas, terstruktur (poin-poin rapi), dan la
       if (!text) return;
 
       input.value = '';
-      state.aiChatHistory.push({ role: 'user', text });
+      state.aiChatHistory.push({ role: 'user', text, time: getCurrentTimeLabel() });
+      saveState();
       renderAiChatMessages();
 
-      if (sendBtn) sendBtn.disabled = true;
+      const originalSendHtml = sendBtn ? sendBtn.innerHTML : 'Kirim ➤';
+      if (sendBtn) {
+        sendBtn.disabled = true;
+        sendBtn.innerHTML = '<span class="ciaw-spinner"></span> Kirim...';
+      }
 
-      // Show typing bubble
+      // Show 3 bouncing dots typing indicator
       const msgBox = document.getElementById('ai-chat-messages');
       const typingDiv = document.createElement('div');
       typingDiv.id = 'ai-typing-indicator';
-      typingDiv.className = 'p-2.5 rounded-2xl theme-surface-card border border-[var(--pink-border)] text-[11px] font-bold text-[var(--pink-text)] w-fit';
-      typingDiv.textContent = '🐰 Sedang mengetik...';
+      typingDiv.className = 'px-3.5 py-2.5 rounded-2xl rounded-bl-sm theme-surface-card border border-[var(--pink-border)] flex items-center gap-1.5 w-fit';
+      typingDiv.innerHTML = '<span class="text-xs mr-1">🐰</span><span class="ciaw-typing-dot"></span><span class="ciaw-typing-dot"></span><span class="ciaw-typing-dot"></span>';
       msgBox.appendChild(typingDiv);
       msgBox.scrollTop = msgBox.scrollHeight;
 
@@ -4285,10 +4515,15 @@ Jawablah dalam Bahasa Indonesia yang jelas, terstruktur (poin-poin rapi), dan la
       state.aiChatHistory.push({
         role: 'assistant',
         text: replyText || generateSmartLocalAiReply(text),
+        time: getCurrentTimeLabel(),
         suggestedTask: text.length <= 90 ? text : ''
       });
+      saveState();
       renderAiChatMessages();
-      if (sendBtn) sendBtn.disabled = false;
+      if (sendBtn) {
+        sendBtn.disabled = false;
+        sendBtn.innerHTML = originalSendHtml;
+      }
     }
 
     function addAiSuggestionToTodo(taskTitle) {
@@ -4309,6 +4544,7 @@ Jawablah dalam Bahasa Indonesia yang jelas, terstruktur (poin-poin rapi), dan la
     function renderAiChatMessages() {
       const box = document.getElementById('ai-chat-messages');
       if (!box) return;
+      updateAiHistoryCounter();
 
       if (!state.aiChatHistory.length) {
         box.innerHTML = `
@@ -4322,11 +4558,12 @@ Jawablah dalam Bahasa Indonesia yang jelas, terstruktur (poin-poin rapi), dan la
         return;
       }
 
-      box.innerHTML = state.aiChatHistory.map((msg) => {
+      box.innerHTML = state.aiChatHistory.map((msg, idx) => {
         if (msg.role === 'user') {
           return `
-            <div class="flex justify-end">
+            <div class="flex flex-col items-end gap-0.5">
               <div class="w-fit max-w-[80%] px-3 py-1.5 rounded-2xl rounded-br-sm theme-matcha-pill-active text-xs font-semibold leading-snug break-words">${escapeHtml(msg.text.trim())}</div>
+              ${msg.time ? `<span class="text-[9px] font-semibold theme-text-muted px-1">${escapeHtml(msg.time)}</span>` : ''}
             </div>
           `;
         }
@@ -4340,11 +4577,17 @@ Jawablah dalam Bahasa Indonesia yang jelas, terstruktur (poin-poin rapi), dan la
             <div class="max-w-[92%] p-3 rounded-2xl rounded-bl-sm theme-surface-card border border-[var(--pink-border)] theme-text-primary leading-relaxed">
               ${formatted}
             </div>
-            ${msg.suggestedTask ? `
-              <button type="button" onclick="addAiSuggestionToTodo('${escapeJsStr(msg.suggestedTask)}')" class="px-2.5 py-0.5 rounded-full theme-pink-pill text-[10px] font-bold cursor-pointer">
-                + Simpan topik ini ke To-Do ${selectedDate.getDate()} ${MONTHS_ID[selectedDate.getMonth()].slice(0, 3)}
+            <div class="flex flex-wrap items-center gap-1.5 px-0.5">
+              <button type="button" onclick="copyAiReply(${idx}, this)" class="px-2.5 py-0.5 rounded-full theme-surface-card border border-[var(--pink-border)] text-[10px] font-bold text-[var(--pink-text)] hover:opacity-85 cursor-pointer">
+                📋 Salin
               </button>
-            ` : ''}
+              ${msg.suggestedTask ? `
+                <button type="button" onclick="addAiSuggestionToTodo('${escapeJsStr(msg.suggestedTask)}')" class="px-2.5 py-0.5 rounded-full theme-pink-pill text-[10px] font-bold cursor-pointer">
+                  + Simpan ke To-Do ${selectedDate.getDate()} ${MONTHS_ID[selectedDate.getMonth()].slice(0, 3)}
+                </button>
+              ` : ''}
+              ${msg.time ? `<span class="text-[9px] font-semibold theme-text-muted">${escapeHtml(msg.time)}</span>` : ''}
+            </div>
           </div>
         `;
       }).join('');
